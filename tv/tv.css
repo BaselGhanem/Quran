@@ -86,3 +86,12 @@ body.tv{--tv-gap:clamp(12px,2.2vh,26px);--tv-edge:clamp(22px,4vw,78px);--tv-ui:c
 @media(prefers-reduced-motion:reduce){.tv .splash *{animation:none!important}.tv .splash-mark path{stroke-dashoffset:0}}
 
 .tv .tv-hint{white-space:nowrap}
+
+/* Leave room for glyph ink and tashkeel, not just the text line box. */
+.tv #ayah-text.tv-verse-fit{
+ align-self:center;flex:0 0 auto;width:94%;max-height:none;
+ white-space:normal;word-break:normal;overflow-wrap:normal;overflow:visible;
+ padding:.11em .24em .18em;line-height:1.66;
+}
+/* The rare overflow track moves on its own compositor layer; leave room for diacritics. */
+.tv #ticker-line{backface-visibility:hidden;will-change:transform;padding-block:.12em .22em}

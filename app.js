@@ -9,7 +9,7 @@ const saved=get(),valid=n=>Number.isInteger(n)&&n>=1&&n<=names.length;
 const url=n=>base+String(n).padStart(3,"0")+".mp3";
 let current=valid(saved.surah)?saved.surah:1,resume=Number.isFinite(saved.seconds)?Math.max(0,saved.seconds):0;
 const motionPref=matchMedia("(prefers-reduced-motion: reduce)");
-let tickerRow=null,tickerFrame=0,tickerPan=0;
+let tickerRow=null,tickerFrame=0,tickerPan=0,tvTicker=null,tvTickerAnchor=0,tvTickerDuration=0;
 let versePage=0,versePages=[],verseValue="",verseIsActual=false;
 let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,ayahRows=null,ayahSurah=0,ayahStatus="idle",ayahVersion=0,printedVerse=null;
 function showAyah(){
@@ -21,7 +21,8 @@ function showAyah(){
  const box=by("ayah-box");box.classList.toggle("spotlight",!!row);
  const t=by("ayah-text");verseValue=value;verseIsActual=!!row;tickerRow=row;versePage=0;t.classList.toggle("actual-ayah",!!row);paginateVerse();
  if(row&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-   t.animate?.([{opacity:.65,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"ease-out"});
+   if(tv)t.animate?.([{opacity:.82},{opacity:1}],{duration:150,easing:"ease-out"});
+   else t.animate?.([{opacity:.65,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"ease-out"});
  }
 }
 function tickerTick(){
@@ -32,12 +33,37 @@ function tickerTick(){
  by("ticker-line").style.transform=`translate3d(${(amount*tickerPan).toFixed(1)}px,0,0)`;
  if(!audio.paused&&!audio.ended&&!document.hidden)tickerFrame=requestAnimationFrame(tickerTick);
 }
+function syncTvTicker(force=false){
+ if(!tvTicker)return;
+ const elapsed=Math.max(0,Math.min(tvTickerDuration,(audio.currentTime*1000)-tvTickerAnchor));
+ const current=Number(tvTicker.currentTime);
+ if(force||!Number.isFinite(current)||Math.abs(current-elapsed)>360)tvTicker.currentTime=elapsed;
+}
+function startTvTicker(line){
+ if(!tickerRow||!line.animate||tickerPan<1)return false;
+ const span=tickerRow.end-tickerRow.start;
+ tvTickerAnchor=tickerRow.start;
+ tvTickerDuration=span;
+ const translate=x=>"translate3d("+x+"px,0,0)";
+ tvTicker=line.animate([
+  {offset:0,transform:translate(0)},
+  {offset:.05,transform:translate(0)},
+  {offset:.94,transform:translate(tickerPan)},
+  {offset:1,transform:translate(tickerPan)}
+ ],{duration:span,easing:"linear",fill:"both"});
+ tvTicker.playbackRate=audio.playbackRate;
+ syncTvTicker(true);
+ if(audio.paused||audio.ended||document.hidden||audio.readyState<3)tvTicker.pause();
+ return true;
+}
 function startTicker(){
  if(tickerFrame)cancelAnimationFrame(tickerFrame);
  tickerFrame=0;
+ if(tvTicker){tvTicker.cancel();tvTicker=null}
  const line=by("ticker-line"),track=by("ticker-window");
  if(track.hidden)return;
  tickerPan=Math.max(0,line.offsetWidth-track.clientWidth);
+ if(tv&&startTvTicker(line))return;
  tickerTick();
 }
 function showVersePage(){
@@ -51,9 +77,30 @@ function showVersePage(){
  by("verse-page-label").textContent=ar.format(versePage+1)+"/"+ar.format(count);
  by("verse-back").disabled=versePage===0;by("verse-forward").disabled=versePage>=count-1;
 }
+function fitTvVerse(t){
+ const box=by("ayah-box"), bar=box.querySelector(".ayah-bar");
+ t.classList.add("tv-verse-fit");
+ const limit=box.clientHeight-bar.getBoundingClientRect().height-8;
+ const max=Math.floor(parseFloat(getComputedStyle(t).fontSize));
+ if(!t.clientWidth||limit<28||!Number.isFinite(max)){
+  t.classList.remove("tv-verse-fit");return false;
+ }
+ // Keep the original Arabic string intact. Only the font size and natural line wraps change.
+ let lo=Math.min(max,Math.max(16,Math.round(innerHeight*.027))),hi=max,best=0;
+ while(lo<=hi){
+  const size=(lo+hi)>>1;t.style.fontSize=size+"px";
+  if(t.scrollWidth<=t.clientWidth+1&&t.scrollHeight<=limit&&t.getBoundingClientRect().height<=limit){
+   best=size;lo=size+1;
+  }else hi=size-1;
+ }
+ if(best){t.style.fontSize=best+"px";return true}
+ t.classList.remove("tv-verse-fit");t.style.fontSize="";return false;
+}
 function paginateVerse(){
  const t=by("ayah-text");t.hidden=false;by("ticker-window").hidden=true;t.style.fontSize="";t.style.maxHeight="";t.textContent=verseValue;
- versePages=[verseValue];t.classList.remove("short-ayah");
+ versePages=[verseValue];t.classList.remove("short-ayah","tv-verse-fit");
+ // Prefer the entire TV ayah on one screen, and reserve space for Arabic diacritics.
+ if(tv&&verseIsActual&&fitTvVerse(t)){versePage=0;showVersePage();return}
  // Short ayahs are always shown in full and never enter the paging/ticker path.
  if(verseIsActual&&verseValue.trim().split(/\s+/).length<=12&&t.clientWidth){
   t.classList.add("short-ayah");
@@ -86,11 +133,15 @@ function paginateVerse(){
  versePage=Math.min(versePage,versePages.length-1);showVersePage();
 }
 if(motionPref.addEventListener)motionPref.addEventListener("change",showVersePage);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)startTicker()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)startTicker();else if(tvTicker)tvTicker.pause()});
 by("verse-back").onclick=()=>{if(versePage>0){versePage--;showVersePage()}};
 by("verse-forward").onclick=()=>{if(versePage+1<versePages.length){versePage++;showVersePage()}};
 addEventListener("resize",paginateVerse);
 document.fonts?.ready.then(paginateVerse);
+if(tv&&typeof ResizeObserver==="function"){
+ let frame=0;
+ new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(paginateVerse)}).observe(by("ayah-box"));
+}
 function prepareAyah(n){
  if(ayahSurah===n&&(ayahStatus==="loading"||ayahStatus==="ready"))return;
  const token=++ayahVersion;ayahSurah=n;ayahStatus="loading";ayahRows=null;showAyah();
@@ -238,10 +289,11 @@ by("search").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=list.que
 seek.addEventListener("input",()=>{if(Number.isFinite(audio.duration)){audio.currentTime=audio.duration*Number(seek.value)/1000;updateTime()}});
 audio.addEventListener("loadedmetadata",()=>{if(resume>0&&resume<audio.duration-0.5)audio.currentTime=resume;resume=0;updateTime();paint()});
 audio.addEventListener("seeked",()=>{showAyah();startTicker()});
-audio.addEventListener("timeupdate",()=>{updateTime();persist()});
+audio.addEventListener("timeupdate",()=>{updateTime();persist();if(tvTicker)syncTvTicker()});
 audio.addEventListener("playing",()=>{status();paint();startTicker()});
 audio.addEventListener("pause",()=>{if(!failed)status();paint();persist(true);startTicker()});
-audio.addEventListener("waiting",()=>{if(!audio.paused)status("جار تحميل التلاوة…")});
+audio.addEventListener("waiting",()=>{if(tvTicker){tvTicker.pause();syncTvTicker(true)}if(!audio.paused)status("جار تحميل التلاوة…")});
+if(tv)audio.addEventListener("ratechange",startTicker);
 audio.addEventListener("error",()=>{failed=true;status("التلاوة ما تحمّلت. تأكد من الاتصال وجرّب تشغيلها مرة ثانية.");paint()});
 audio.addEventListener("ended",async()=>{
  const finished=current;resume=0;
