@@ -1,0 +1,10 @@
+# سكينة | Sakinah
+
+Installable Arabic Quran player for small landscape car displays and phones. Open https://baselghanem.github.io/Quran/ in Chrome and choose **تثبيت التطبيق**. Internet is required for recitation and timing. Reading and setup are meant for when the vehicle is stopped.
+
+- Recitation: [Nasser Alqatami, Hafs murattal (MP3Quran)](https://www.mp3quran.net/ar/qtm), full audio streamed directly from its original provider; no audio files are republished here.
+- Reading mode: hide/show the surah list without changing playback. The illuminated panel follows the active ayah; nearby verses use a quieter treatment where screen space permits.
+- Parts: the part picker starts at the reference listed in the official [Tanzil Quran Metadata](https://tanzil.net/docs/quran_metadata). Use the automatic next-surah toggle if you want to keep playing after the current surah.
+- Timing: [MP3Quran](https://www.mp3quran.net/ar/timing-api), read ID 86, which identifies the exact same audio folder. Missing or invalid per-ayah timestamps never trigger guessed highlighting.
+- Quran text: [Tanzil Project](https://tanzil.net/download/), Uthmani 1.1 UTF-8, downloaded from the official site. The gzip file contains the verbatim download including its copyright and terms; the browser verifies its SHA-256 before display. The renderer separates the unnumbered opening basmala from verse one where applicable, following [Tanzil’s documentation](https://tanzil.net/docs/a_note_on_bismillah).
+- On older browser builds without gzip streaming support, recitation remains usable and the app does not substitute an unverified Quran text.
