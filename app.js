@@ -377,6 +377,20 @@ document.addEventListener("webkitfullscreenchange",paintFullscreen);
 const refresh=by("refresh");
 refresh.addEventListener("click",async()=>{
  if(!navigator.onLine){status("اشبك بالإنترنت أول عشان تحدّث التطبيق.");return}
+ if(tv){
+  // webOS may suppress native confirmation dialogs inside installed apps.
+  const fresh=new URL(location.href);
+  fresh.searchParams.set("refresh",Date.now().toString(36));
+  fresh.hash="";
+  refresh.disabled=true;
+  refresh.setAttribute("aria-busy","true");
+  if(!audio.paused)audio.pause();
+  persist(true);
+  status("جار تحديث سكينة…");
+  // A fresh navigation works even when the TV does not support service workers.
+  location.replace(fresh.href);
+  return;
+ }
  if(!audio.paused&&!confirm("التحديث رح يوقف الصوت لحظة ويحفظ مكانك. نحدّث؟"))return;
  refresh.disabled=true;refresh.setAttribute("aria-busy","true");status("بفحص التحديث…");
  const fresh=new URL(location.href);fresh.searchParams.set("refresh",Date.now().toString(36));fresh.hash="";
@@ -399,6 +413,10 @@ by("install").onclick=async()=>{if(installPrompt){const p=installPrompt;installP
 if("mediaSession" in navigator)for(const [event,fn] of [["play",()=>void play()],["pause",()=>audio.pause()],["previoustrack",()=>void play(current-1)],["nexttrack",()=>void play(current+1)]]){try{navigator.mediaSession.setActionHandler(event,fn)}catch{}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register(new URL("./sw.js",document.baseURI),{updateViaCache:"none"}).catch(()=>{});
 renderList();paint();updateTime();paintOffline();
+if(tv&&new URLSearchParams(location.search).has("refresh")){
+ status("تم تحديث الصفحة.");
+ setTimeout(()=>{if(by("status").textContent==="تم تحديث الصفحة.")status()},3600);
+}
 const splash=by("splash");
 if(splash){
  requestAnimationFrame(()=>{

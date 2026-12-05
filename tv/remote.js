@@ -45,6 +45,9 @@ function directional(el,dir){
 document.addEventListener("keydown",e=>{
  const el=document.activeElement,key=e.keyCode;
  if(e.defaultPrevented||e.ctrlKey||e.metaKey)return;
+ if((key===13||e.key==="Enter")&&el===by("refresh")){
+  e.preventDefault();el.click();return;
+ }
  if(key===461||e.key==="Escape"||e.key==="GoBack"){
   const dlg=document.querySelector("dialog[open]");
   if(dlg&&key===461){e.preventDefault();dlg.close();focus(by("about"));return}
