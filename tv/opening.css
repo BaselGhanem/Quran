@@ -1,0 +1,45 @@
+/* A light, self-contained TV title sequence, with no video or audio startup cost. */
+.tv-opening{
+ position:fixed;inset:0;z-index:2000;display:grid;place-items:center;isolation:isolate;
+ overflow:hidden;background:radial-gradient(ellipse at 50% 44%,#204b3d 0%,#122e28 31%,#0b201c 55%,#061511 100%);
+ opacity:1;transition:opacity .42s ease;
+}
+.tv-opening.is-leaving{opacity:0;pointer-events:none}
+.opening-architecture{
+ position:absolute;z-index:-1;inset:0;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d3b77d' stroke-width='.7'%3E%3Cpath d='M60 4l17 17h22v22l17 17-17 17v22H77l-17 17-17-17H21V77L4 60l17-17V21h22z'/%3E%3Cpath d='M60 22l38 38-38 38-38-38zM60 37l23 23-23 23-23-23z'/%3E%3C/g%3E%3C/svg%3E");
+ background-size:clamp(90px,13vh,180px);opacity:.23;
+ mask-image:radial-gradient(ellipse at center,transparent 32%,#000 93%);
+}
+.opening-center{width:min(82vw,1140px);display:flex;align-items:center;flex-direction:column;justify-content:center;gap:clamp(5px,1.12vh,17px);text-align:center;position:relative}
+.opening-medallion{display:block;width:clamp(125px,30vh,390px);height:auto;overflow:visible}
+.opening-medallion path,.opening-ring,.opening-inner{fill:none;vector-effect:non-scaling-stroke}
+.opening-ring{stroke:#c0a06b;stroke-width:1;opacity:.44}
+.opening-trace{stroke:url(#opening-gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opening-inlay{stroke:#cdb37a;stroke-width:1;opacity:.52}
+.opening-inner{stroke:#e9cd92;stroke-width:1;opacity:.4}
+.opening-book{fill:none;stroke:#f8dda4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.opening-dots{fill:#e6c68c}
+.opening-word{color:#fff1d0;font:700 clamp(64px,13.8vh,168px)/.93 Amiri,Georgia,serif;white-space:nowrap}
+.opening-rule{display:flex;align-items:center;gap:.65em;width:clamp(100px,17vw,290px);height:11px;color:#ebcc8f}
+.opening-rule span{height:1px;flex:1;background:linear-gradient(90deg,transparent,currentColor)}
+.opening-rule span:last-child{transform:scaleX(-1)}
+.opening-rule i{width:5px;height:5px;background:currentColor;transform:rotate(45deg)}
+.opening-credit{color:#ecd6a8;font:700 clamp(13px,2.55vh,30px)/1.4 Almarai,Arial,sans-serif}
+.opening-credit span{padding-inline:.12em}
+.tv-opening.is-playing .opening-trace{stroke-dasharray:1;stroke-dashoffset:1;animation:opening-draw .93s .04s cubic-bezier(.24,.69,.27,1) both}
+.tv-opening.is-playing .opening-inlay,.tv-opening.is-playing .opening-dots{animation:opening-fade .56s .29s both}
+.tv-opening.is-playing .opening-book,.tv-opening.is-playing .opening-inner{animation:opening-fade .51s .39s both}
+.tv-opening.is-playing .opening-word{animation:opening-title .65s .51s cubic-bezier(.2,.74,.27,1) both}
+.tv-opening.is-playing .opening-credit,.tv-opening.is-playing .opening-rule{animation:opening-fade .56s .91s both}
+@keyframes opening-draw{to{stroke-dashoffset:0}}
+@keyframes opening-title{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes opening-fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ .tv-opening{transition:none}
+ .tv-opening.is-playing *{animation:none!important}
+ .tv-opening.is-playing .opening-trace{stroke-dashoffset:0}
+}
+.opening-word{padding-block-end:.11em}
+.tv-opening{animation:opening-failsafe 0s 5s forwards}
+@keyframes opening-failsafe{to{visibility:hidden;pointer-events:none}}
