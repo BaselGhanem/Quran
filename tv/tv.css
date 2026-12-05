@@ -104,3 +104,11 @@ body.tv{--tv-gap:clamp(12px,2.2vh,26px);--tv-edge:clamp(22px,4vw,78px);--tv-ui:c
 /* Safe inner margins for the flowing line. Padding protects its first and last glyphs. */
 .tv .ticker-window{width:94%;margin-inline:auto}
 .tv #ticker-line{padding-inline:clamp(22px,3vw,58px)}
+
+/* On TV only, idle controls keep focus but lose the visible ring. */
+.tv.tv-focus-quiet button:focus,.tv.tv-focus-quiet input:focus,.tv.tv-focus-quiet select:focus,.tv.tv-focus-quiet a:focus,.tv.tv-focus-quiet .search:focus-within{outline:none;box-shadow:none}
+.tv.tv-focus-quiet .surah:focus:not([aria-current]){background:#193830}
+.tv.tv-focus-quiet .surah[aria-current]:focus{background:#234b41}
+@media(forced-colors:active){
+ .tv.tv-focus-quiet button:focus,.tv.tv-focus-quiet input:focus,.tv.tv-focus-quiet select:focus,.tv.tv-focus-quiet a:focus{outline:2px solid Highlight}
+}

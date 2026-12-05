@@ -2,6 +2,17 @@
 "use strict";
 const by=id=>document.getElementById(id);
 const play=by("play"),reader=by("reader"),list=by("surah-list"),library=by("surah-library"),media=by("audio");
+// The control stays focused; only its ring sleeps after one idle second.
+let focusTimer=0;
+function revealFocus(){
+ document.body.classList.remove("tv-focus-quiet");
+ clearTimeout(focusTimer);
+ focusTimer=setTimeout(()=>document.body.classList.add("tv-focus-quiet"),1000);
+}
+for(const event of ["keydown","focusin","pointermove","pointerdown"]){
+ document.addEventListener(event,revealFocus,{capture:true,passive:true});
+}
+
 const focus=el=>{
  if(!el)return;
  el.focus({preventScroll:true});
