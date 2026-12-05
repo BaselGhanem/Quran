@@ -7,6 +7,8 @@ const get=()=>{try{return JSON.parse(localStorage.getItem(pref))||{}}catch{retur
 const saved=get(),valid=n=>Number.isInteger(n)&&n>=1&&n<=names.length;
 const url=n=>base+String(n).padStart(3,"0")+".mp3";
 let current=valid(saved.surah)?saved.surah:1,resume=Number.isFinite(saved.seconds)?Math.max(0,saved.seconds):0;
+const motionPref=matchMedia("(prefers-reduced-motion: reduce)");
+let motionMode=!motionPref.matches,tickerRow=null,tickerFrame=0,tickerPan=0;
 let versePage=0,versePages=[],verseValue="",verseIsActual=false;
 let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,ayahRows=null,ayahSurah=0,ayahStatus="idle",ayahVersion=0,printedVerse=null;
 function showAyah(){
@@ -20,22 +22,51 @@ function showAyah(){
   const e=by(id);e.hidden=!neighbor;e.textContent=neighbor?.text||"";
  }
  const box=by("ayah-box");box.classList.toggle("spotlight",!!row);
- const t=by("ayah-text");verseValue=value;verseIsActual=!!row;versePage=0;t.classList.toggle("actual-ayah",!!row);paginateVerse();
+ const t=by("ayah-text");verseValue=value;verseIsActual=!!row;tickerRow=row;versePage=0;t.classList.toggle("actual-ayah",!!row);paginateVerse();
  if(row&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
    t.animate?.([{opacity:.65,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"ease-out"});
    box.animate?.([{boxShadow:"inset 0 0 14px #e1bf8212"},{boxShadow:"inset 0 0 30px #e1bf8226"}],{duration:330,easing:"ease-out"});
  }
 }
+function tickerTick(){
+ tickerFrame=0;
+ if(by("ticker-window").hidden||!tickerRow)return;
+ const t=audio.currentTime*1000;
+ const amount=Math.max(0,Math.min(1,(t-tickerRow.start-.05*(tickerRow.end-tickerRow.start))/(.89*(tickerRow.end-tickerRow.start))));
+ by("ticker-line").style.transform=`translate3d(${(amount*tickerPan).toFixed(1)}px,0,0)`;
+ if(!audio.paused&&!audio.ended&&!document.hidden)tickerFrame=requestAnimationFrame(tickerTick);
+}
+function startTicker(){
+ if(tickerFrame)cancelAnimationFrame(tickerFrame);
+ tickerFrame=0;
+ const line=by("ticker-line"),track=by("ticker-window");
+ if(track.hidden)return;
+ tickerPan=Math.max(0,line.offsetWidth-track.clientWidth);
+ tickerTick();
+}
 function showVersePage(){
  const count=versePages.length;
- by("ayah-text").textContent=versePages[versePage]||verseValue;
- by("verse-pages").hidden=count<2;
+ const long=count>1&&!!tickerRow, moving=long&&motionMode;
+ const mode=by("verse-mode");mode.hidden=!long;mode.setAttribute("aria-pressed",String(moving));mode.textContent=moving?"عرض ثابت":"عرض متحرك";
+ by("ayah-text").textContent=versePages[versePage]||verseValue;by("ayah-text").hidden=moving;
+ by("ticker-window").hidden=!moving;
+ if(moving)by("ticker-line").textContent=verseValue;
+ by("verse-pages").hidden=count<2||moving;
+ startTicker();
  by("verse-page-label").textContent=ar.format(versePage+1)+"/"+ar.format(count);
  by("verse-back").disabled=versePage===0;by("verse-forward").disabled=versePage>=count-1;
 }
 function paginateVerse(){
- const t=by("ayah-text");t.style.fontSize="";t.style.maxHeight="";t.textContent=verseValue;
- versePages=[verseValue];
+ const t=by("ayah-text");t.hidden=false;by("ticker-window").hidden=true;t.style.fontSize="";t.style.maxHeight="";t.textContent=verseValue;
+ versePages=[verseValue];t.classList.remove("short-ayah");
+ // Short ayahs are always shown in full and never enter the paging/ticker path.
+ if(verseIsActual&&verseValue.trim().split(/\s+/).length<=12&&t.clientWidth){
+  t.classList.add("short-ayah");
+  const original=parseFloat(getComputedStyle(t).fontSize);
+  for(let size=Math.floor(original)-1;size>=15&&t.scrollWidth>t.clientWidth+1;size--)t.style.fontSize=size+"px";
+  if(t.scrollWidth>t.clientWidth+1){t.classList.remove("short-ayah");t.style.maxHeight="none"}
+  versePage=0;showVersePage();return;
+ }
  if(verseIsActual&&t.clientWidth&&t.scrollHeight>t.clientHeight+1){
   const style=getComputedStyle(t),original=parseFloat(style.fontSize);
   t.style.maxHeight=t.clientHeight+"px";
@@ -59,6 +90,9 @@ function paginateVerse(){
  }
  versePage=Math.min(versePage,versePages.length-1);showVersePage();
 }
+by("verse-mode").onclick=()=>{motionMode=!motionMode;showVersePage()};
+if(motionPref.addEventListener)motionPref.addEventListener("change",e=>{if(e.matches){motionMode=false;showVersePage()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)startTicker()});
 by("verse-back").onclick=()=>{if(versePage>0){versePage--;showVersePage()}};
 by("verse-forward").onclick=()=>{if(versePage+1<versePages.length){versePage++;showVersePage()}};
 addEventListener("resize",paginateVerse);
@@ -111,8 +145,51 @@ function updateTime(){
  seek.disabled=!loaded;seek.value=loaded?Math.round(audio.currentTime/audio.duration*1000):0;
  by("elapsed").textContent=time(loaded?audio.currentTime:resume);by("duration").textContent=time(audio.duration);showAyah();
 }
+const saveOffline=by("offline-save");let offlineJob=null;
+const offlineSupported="caches" in window&&"serviceWorker" in navigator;
+saveOffline.hidden=!offlineSupported;
+function paintOffline(){
+ const id=current;
+ if(!offlineSupported)return;
+ saveOffline.disabled=!!offlineJob&&offlineJob.n!==id;
+ if(offlineJob?.n===id){saveOffline.textContent="إلغاء التنزيل";return}
+ saveOffline.textContent="حفظ السورة";
+ caches.open(window.SakinahVerses.offlineName).then(cache=>Promise.all([cache.match(url(id)),cache.match(window.SakinahVerses.timingFor(id))]))
+ .then(([clip,timing])=>{if(current!==id||offlineJob)return;const offlineSaved=!!clip&&!!timing;saveOffline.textContent=offlineSaved?"محفوظة ✓":"حفظ السورة";saveOffline.setAttribute("aria-label",offlineSaved?"إزالة نسخة السورة المحفوظة من الجهاز":"حفظ السورة للاستماع بدون نت")}).catch(()=>{});
+}
+saveOffline.onclick=async()=>{
+ const n=current;if(offlineJob){if(offlineJob.n===n)offlineJob.controller.abort();return}
+ if(!offlineSupported)return;
+ const svc=window.SakinahVerses;
+ const cache=await caches.open(svc.offlineName).catch(()=>null);
+ if(!cache){status("التخزين المحلي غير متاح على هذا الجهاز.");return}
+ if(offlineJob||n!==current)return;
+ const clipURL=url(n),timingURL=svc.timingFor(n);
+ if(await cache.match(clipURL)){
+  if(confirm("تحذف النسخة المحفوظة من هذا الجهاز؟")){await Promise.all([cache.delete(clipURL),cache.delete(timingURL)]);if(current===n)status("انحذفت النسخة المحفوظة.")}
+  paintOffline();return;
+ }
+ if(!navigator.onLine){status("اشبك بالنت مرة عشان تحفظ السورة.");return}
+ if(offlineJob||current!==n)return;
+ const controller=new AbortController();offlineJob={n,controller};paintOffline();status("جار تنزيل السورة…");
+ try{
+  const timing=await fetch(timingURL,{signal:controller.signal});
+  if(!timing.ok)throw Error("Timing unavailable");
+  const timingCopy=timing.clone(),rows=await timing.json();
+  if(!Array.isArray(rows)||!rows.length||!rows.some(row=>Number(row.ayah)===1))throw Error("Invalid offline timing");
+  const clip=await fetch(clipURL,{signal:controller.signal});
+  if(clip.status!==200||!/^audio\//i.test(clip.headers.get("content-type")||""))throw Error("Audio unavailable");
+  // Commit the audio last. An interrupted download never appears as saved.
+  await cache.put(timingURL,timingCopy);
+  await cache.put(clipURL,clip);
+  if(current===n)status("انحفظت السورة وتوقيتها. بتشتغل بدون نت.");
+ }catch(e){
+  await Promise.all([cache.delete(clipURL),cache.delete(timingURL)]).catch(()=>{});
+  if(current===n)status(controller.signal.aborted?"ألغيت التنزيل.":"تعذّر حفظ السورة. تأكد من الاتصال والمساحة.");
+ }finally{offlineJob=null;paintOffline()}
+};
 function setTrack(n){
- current=n;resume=0;failed=false;ayahRows=null;ayahStatus="idle";ayahVersion++;audio.src=url(n);updateTime();paint();persist(true);
+ current=n;resume=0;failed=false;paintOffline();ayahRows=null;ayahStatus="idle";ayahVersion++;audio.src=url(n);updateTime();paint();persist(true);
  if("mediaSession" in navigator&&typeof MediaMetadata!=="undefined")navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+names[n-1],artist:"ناصر القطامي",album:"المصحف المرتل"});
 }
 async function play(n=current){
@@ -160,13 +237,25 @@ by("search").addEventListener("input",()=>{list.scrollTop=0;renderList();paintSe
 by("search").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=list.querySelector("button");if(b){e.preventDefault();b.click();by("search").blur()}}});
 seek.addEventListener("input",()=>{if(Number.isFinite(audio.duration)){audio.currentTime=audio.duration*Number(seek.value)/1000;updateTime()}});
 audio.addEventListener("loadedmetadata",()=>{if(resume>0&&resume<audio.duration-0.5)audio.currentTime=resume;resume=0;updateTime();paint()});
-audio.addEventListener("seeked",showAyah);
+audio.addEventListener("seeked",()=>{showAyah();startTicker()});
 audio.addEventListener("timeupdate",()=>{updateTime();persist()});
-audio.addEventListener("playing",()=>{status();paint()});
-audio.addEventListener("pause",()=>{if(!failed)status();paint();persist(true)});
+audio.addEventListener("playing",()=>{status();paint();startTicker()});
+audio.addEventListener("pause",()=>{if(!failed)status();paint();persist(true);startTicker()});
 audio.addEventListener("waiting",()=>{if(!audio.paused)status("جار تحميل التلاوة…")});
 audio.addEventListener("error",()=>{failed=true;status("التلاوة ما تحمّلت. تأكد من الاتصال وجرّب تشغيلها مرة ثانية.");paint()});
-audio.addEventListener("ended",()=>{resume=0;try{localStorage.setItem(pref,JSON.stringify({surah:current,seconds:0}))}catch{}status("انتهت التلاوة.");paint()});
+audio.addEventListener("ended",async()=>{
+ const finished=current;resume=0;
+ try{localStorage.setItem(pref,JSON.stringify({surah:current,seconds:0}))}catch{}
+ if(finished>=names.length){status("انتهت التلاوة.");paint();return}
+ const next=finished+1;
+ if(!navigator.onLine){
+  let hasNext=false;
+  try{hasNext=offlineSupported&&!!(await (await caches.open(window.SakinahVerses.offlineName)).match(url(next)))}catch{}
+  if(current!==finished||!audio.ended)return;
+  if(!hasNext){status("انتهت التلاوة. السورة التالية غير محفوظة بدون نت.");paint();return}
+ }
+ if(current===finished&&audio.ended)void play(next);
+});
 function network(){by("connection").lastChild.textContent=navigator.onLine?" الاستماع عبر الإنترنت":" لا يوجد اتصال بالإنترنت"}
 addEventListener("online",network);addEventListener("offline",network);network();
 const reader=by("reader"),library=by("surah-library");
@@ -202,5 +291,5 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e});
 by("install").onclick=async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();return}catch{}}const help=by("install-help");if(help.showModal)help.showModal();else alert("من قائمة Chrome اختر إضافة إلى الشاشة الرئيسية.")};installed();
 if("mediaSession" in navigator)for(const [event,fn] of [["play",()=>void play()],["pause",()=>audio.pause()],["previoustrack",()=>void play(current-1)],["nexttrack",()=>void play(current+1)]]){try{navigator.mediaSession.setActionHandler(event,fn)}catch{}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
-renderList();paint();updateTime();
+renderList();paint();updateTime();paintOffline();
 })();

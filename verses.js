@@ -1,8 +1,14 @@
 (() => {
 "use strict";
-const textURL="./quran-uthmani.txt.gz?v=4", timingURL="https://www.mp3quran.net/api/v3/ayat_timing";
+const textURL="./quran-uthmani.txt.gz?v=5", timingURL="https://www.mp3quran.net/api/v3/ayat_timing";
 const sha256="bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8";
 let edition;
+const offlineName="quran-offline-tracks-v1";
+const timingFor=n=>timingURL+"?surah="+n+"&read=86";
+async function timingResponse(n){
+ if("caches" in window){try{const hit=await (await caches.open(offlineName)).match(timingFor(n));if(hit)return hit}catch{}}
+ return getWithDeadline(timingFor(n));
+}
 async function getWithDeadline(url){
  const controller=new AbortController();
  const clock=setTimeout(()=>controller.abort(),14000);
@@ -40,7 +46,7 @@ async function getTrack(n){
  if(!Number.isInteger(n)||n<1||n>114)throw Error("Invalid surah");
  if(timings.has(n))return timings.get(n);
  const request=(async()=>{
-  const [all,r]=await Promise.all([verses(),getWithDeadline(timingURL+"?surah="+n+"&read=86")]);
+  const [all,r]=await Promise.all([verses(),timingResponse(n)]);
   if(!r.ok)throw Error("Timing unavailable");
   const rows=await r.json();if(!Array.isArray(rows))throw Error("Bad timing payload");
   const originals=all[n],firstVerse=all[1][1],prefixed=n!==1&&n!==9&&originals[1].startsWith(firstVerse+" ");
@@ -65,5 +71,5 @@ function atTime(rows,millis){
  while(low<=high){const mid=(low+high)>>1;if(rows[mid].start<=millis){found=mid;low=mid+1}else high=mid-1}
  return found>=0&&millis<rows[found].end?rows[found]:null;
 }
-window.SakinahVerses={getTrack,atTime};
+window.SakinahVerses={getTrack,atTime,timingFor,offlineName};
 })();
