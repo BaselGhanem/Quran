@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="../">
+<meta name="theme-color" content="#0c1815">
+<meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
+<title>سَكِينَة | التلفزيون</title>
+<link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=10"><link rel="stylesheet" href="./tv/tv.css?v=1">
+<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=11" defer></script><script src="./tv/remote.js?v=1" defer></script>
+</head>
+<body class="tv">
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-content">
+    <span class="tv-halo"></span><span class="tv-orbit"></span><i class="splash-corner tr"></i><i class="splash-corner tl"></i><i class="splash-corner br"></i><i class="splash-corner bl"></i>
+    <span class="splash-scan"></span>
+    <svg class="splash-mark" viewBox="0 0 112 112"><path d="M56 4l15 15h22v22l15 15-15 15v22H71l-15 15-15-15H19V71L4 56l15-15V19h22Z" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="m56 15 41 41-41 41-41-41Z" fill="none" stroke="currentColor" stroke-width="1" opacity=".38"/></svg>
+    <img class="splash-icon" src="./icon.svg" alt="" width="50" height="50">
+    <strong>سَكِينَة</strong><small>تصميم باسل غانم</small><span class="splash-terminal" dir="ltr">سكينة للتلفزيون <i></i></span>
+  </div>
+</div>
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="play-symbol" viewBox="0 0 24 24"><path d="M8 4.6v14.8L20 12z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pause-symbol" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2.7"/></symbol>
+<symbol id="next-symbol" viewBox="0 0 24 24"><path d="M7 6v12m11-12L9 12l9 6z"/></symbol>
+<symbol id="prev-symbol" viewBox="0 0 24 24"><path d="M17 6v12M6 6l9 6-9 6z"/></symbol>
+<symbol id="search-symbol" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+<symbol id="full-symbol" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4m-8 0H4v-4"/></symbol>
+<symbol id="minus-symbol" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="plus-symbol" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+</svg>
+<header class="masthead">
+ <div class="brand"><img src="./icon.svg" width="43" height="43" alt=""><div><strong>سَكِينَة</strong><small class="author-credit">تصميم باسل غانم</small></div></div>
+ <div class="clock-zone"><div class="clock"><time id="clock-time" dir="ltr"><b id="clock-hm">–:––</b><small id="clock-seconds">00</small></time><span id="clock-day"></span></div><button id="home-eta" class="home-eta" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7m-2-1v11h-5v-6h-4v6H5V9"/></svg><span id="home-eta-value">البيت</span></button></div>
+ <div class="header-end"><button id="reader" class="reader-toggle" type="button" aria-pressed="false" aria-controls="surah-library">إخفاء السور</button><button id="install" class="install" type="button">تثبيت التطبيق</button><button class="icon compact" id="fullscreen" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="ico"><use href="#full-symbol"/></svg></button></div>
+</header>
+<main class="console">
+ <section class="player" aria-labelledby="surah-heading">
+  <svg class="arch" viewBox="0 0 570 375" preserveAspectRatio="none" aria-hidden="true">
+   <path d="M16 371V139q0-31 29-55l87-58q32-21 79-18l74 3 74-3q47-3 79 18l87 58q29 24 29 55v232" fill="none" stroke="currentColor"/>
+   <path d="M26 371V144q0-30 27-51l84-56q28-19 75-17l73 4 73-4q47-2 75 17l84 56q27 21 27 51v227" fill="none" stroke="currentColor" opacity=".5"/>
+  </svg>
+  <div class="player-content">
+   <div class="track"><h1 id="surah-heading"><span>سورة</span> <span id="surah-title">الفاتحة</span></h1></div>
+   <div class="verse-theater" id="verse-theater"><div class="ayah-box" id="ayah-box"><div class="ayah-bar"><div id="ayah-ref">الآية مع التلاوة</div><div class="verse-pages" id="verse-pages" hidden><button id="verse-back" type="button" aria-label="السطر السابق من الآية">‹</button><span id="verse-page-label"></span><button id="verse-forward" type="button" aria-label="السطر التالي من الآية">›</button></div></div><p id="ayah-text" lang="ar">تظهر عند التشغيل</p><div class="ticker-window" id="ticker-window" hidden><p id="ticker-line" lang="ar" dir="rtl"></p></div></div></div>
+   <div class="control-deck"><div class="controls" role="group" aria-label="التحكم بالتشغيل">
+    <button id="prev" class="icon" aria-label="السورة السابقة"><svg class="ico"><use href="#prev-symbol"/></svg></button>
+    <button id="play" class="play" aria-label="تشغيل سورة الفاتحة"><svg class="ico" aria-hidden="true"><use id="play-glyph" href="#play-symbol"/></svg></button>
+    <button id="next" class="icon" aria-label="السورة التالية"><svg class="ico"><use href="#next-symbol"/></svg></button>
+   </div>
+   <div class="volume" role="group" aria-label="مستوى الصوت">
+    <button id="volume-down" class="icon" type="button" aria-label="خفض الصوت" title="خفض الصوت"><svg class="ico" aria-hidden="true"><use href="#minus-symbol"/></svg></button>
+    <output id="volume-level" dir="ltr" aria-live="polite" aria-label="مستوى الصوت الحالي">100%</output>
+    <button id="volume-up" class="icon" type="button" aria-label="رفع الصوت" title="رفع الصوت"><svg class="ico" aria-hidden="true"><use href="#plus-symbol"/></svg></button>
+   </div></div>
+   <div class="progress"><label class="sr-only" for="seek">موضع التشغيل</label><input id="seek" type="range" min="0" max="1000" value="0" disabled><div class="times" dir="ltr"><span id="elapsed">0:00</span><span id="duration">–:––</span></div></div>
+   <div class="play-foot"><button id="offline-save" class="offline-save" type="button" title="حفظ السورة للاستماع بدون نت">حفظ السورة</button><p id="status" role="status"></p></div>
+  </div>
+ </section>
+ <section class="library" id="surah-library" aria-labelledby="all-title">
+  <div class="library-top"><div class="library-title"><h2 id="all-title">السور</h2><div class="library-actions"><span id="count">١١٤ سورة</span><label class="juz-picker"><span class="sr-only">اختر الجزء</span><select id="juz"><option value="">اختر الجزء</option></select></label></div></div>
+   <label class="search"><svg class="ico" aria-hidden="true"><use href="#search-symbol"/></svg><input id="search" type="search" placeholder="اسم السورة أو رقمها" aria-label="ابحث عن سورة" autocomplete="off" enterkeyhint="search"></label>
+   <div class="quick" aria-label="وصول سريع">
+    <button data-surah="18">الكهف</button><button data-surah="36">يس</button><button data-surah="55">الرحمن</button><button data-surah="67">الملك</button>
+   </div>
+  </div>
+  <div class="surah-list" id="surah-list" aria-label="قائمة السور"></div>
+ </section>
+</main>
+<footer class="footer"><div class="tv-hint" aria-label="أسهم للتنقل، موافق للاختيار"><span dir="ltr" aria-hidden="true">← ↑ ↓ →</span> للتنقل <span dir="ltr" aria-hidden="true">OK</span> للاختيار</div><div class="footer-actions"><button id="about" type="button">حول التطبيق</button><button id="refresh" class="refresh" type="button" aria-label="تحديث التطبيق من الإنترنت" title="تحديث التطبيق"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6"/></svg></button></div></footer>
+<dialog id="about-panel"><h2>حول سكينة</h2><p><strong>تصميم وتطوير باسل غانم</strong></p><p>مصحف صوتي بتلاوة الشيخ ناصر القطامي، برواية حفص عن عاصم.</p><p><a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">النص القرآني العثماني من مشروع Tanzil</a><br><a href="https://www.mp3quran.net/ar/qtm" target="_blank" rel="noopener noreferrer">التلاوة والمزامنة من MP3Quran</a></p><form method="dialog"><button class="install">إغلاق</button></form></dialog>
+<dialog id="home-panel" aria-labelledby="home-title">
+ <h2 id="home-title">الوقت التقريبي للبيت</h2>
+ <p>الموقع محفوظ على هذا الجهاز فقط. الوقت تقدير من المسافة، بدون حساب الطريق الفعلي أو الازدحام.</p>
+ <form id="home-form"><label for="home-code">رمز الموقع (Plus Code)</label><input id="home-code" type="text" dir="ltr" autocomplete="off" spellcheck="false" maxlength="40" placeholder="الرمز الكامل، أو رمز قصير في عمّان">
+ <div class="home-actions"><button class="install" type="submit">احفظ وفعّل الموقع</button><button class="reader-toggle" type="button" id="home-locate" hidden>فعّل الموقع</button><button class="reader-toggle" type="button" id="home-stop" hidden>أوقف الموقع</button><button class="reader-toggle" type="button" id="home-remove" hidden>مسح موقع البيت</button><button class="reader-toggle" type="button" id="home-close">إغلاق</button></div>
+ </form><p id="home-feedback" role="status"></p>
+</dialog>
+<dialog id="install-help"><h2>تثبيت سكينة</h2><p>في Chrome، افتح قائمة ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><form method="dialog"><button class="install">تمام</button></form></dialog><audio id="audio" preload="none"></audio>
+<noscript><style>.splash{display:none}</style><p class="noscript">فعّل JavaScript للاستماع من المشغّل، أو افتح <a href="https://www.mp3quran.net/ar/qtm">صفحة القارئ</a>.</p></noscript>
+</body>
+</html>

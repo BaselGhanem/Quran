@@ -2,6 +2,7 @@
 "use strict";
 const by=id=>document.getElementById(id),names=window.SURAH_NAMES, audio=by("audio"),list=by("surah-list"),seek=by("seek");
 const base="https://cdn.mp3quran.net/audio/nasser-qatami/r1/";
+const tv=document.body.classList.contains("tv");
 const pref="sakinah:v1",ar=new Intl.NumberFormat("ar-JO-u-nu-arab");
 const get=()=>{try{return JSON.parse(localStorage.getItem(pref))||{}}catch{return {}}};
 const saved=get(),valid=n=>Number.isInteger(n)&&n>=1&&n<=names.length;
@@ -14,7 +15,7 @@ let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,
 function showAyah(){
  const row=ayahStatus==="ready"?window.SakinahVerses.atTime(ayahRows,audio.currentTime*1000):null;
  const label=row?(row.ayah?"الآية "+ar.format(row.ayah):"البسملة"):"الآية مع التلاوة";
- const value=row?row.text:ayahStatus==="loading"?"جار تحميل المزامنة…":ayahStatus==="error"?"المزامنة غير متاحة الآن":ayahStatus==="ready"?" ":"تظهر عند التشغيل";
+ const value=row?row.text:ayahStatus==="loading"?"جار تحميل المزامنة…":ayahStatus==="error"?"المزامنة غير متاحة الآن":ayahStatus==="ready"?" ":tv?"اختر سورة وابدأ التلاوة":"تظهر عند التشغيل";
  const key=label+"|"+value;if(printedVerse===key)return;printedVerse=key;
  by("ayah-ref").textContent=label;
  const box=by("ayah-box");box.classList.toggle("spotlight",!!row);
@@ -294,7 +295,7 @@ audio.addEventListener("volumechange",storeVolume);paintVolume();
 const reader=by("reader"),library=by("surah-library"),full=by("fullscreen");
 function setReader(enabled){
  reader.setAttribute("aria-pressed",String(enabled));
- reader.textContent=enabled?"إظهار السور":"وضع القراءة";
+ reader.textContent=enabled?"إظهار السور":tv?"إخفاء السور":"وضع القراءة";
  library.hidden=enabled;
  document.body.classList.toggle("reading",enabled);
  requestAnimationFrame(paginateVerse);
@@ -303,7 +304,7 @@ reader.addEventListener("click",()=>setReader(reader.getAttribute("aria-pressed"
 const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const fullscreenRequest=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
 function requestFullScreen(showError){
- if(fullscreenElement())return;
+ if(tv||fullscreenElement())return;
  if(!fullscreenRequest){if(showError)status("ملء الشاشة غير متاح في هذا المتصفح.");return}
  try{
   Promise.resolve(fullscreenRequest.call(document.documentElement)).catch(()=>{if(showError)status("ملء الشاشة غير متاح في هذا المتصفح.")});
@@ -344,10 +345,19 @@ function installed(){by("install").hidden=matchMedia("(display-mode: standalone)
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e});addEventListener("appinstalled",()=>{by("install").hidden=true;installPrompt=null});
 by("install").onclick=async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();return}catch{}}const help=by("install-help");if(help.showModal)help.showModal();else alert("من قائمة Chrome اختر إضافة إلى الشاشة الرئيسية.")};installed();
 if("mediaSession" in navigator)for(const [event,fn] of [["play",()=>void play()],["pause",()=>audio.pause()],["previoustrack",()=>void play(current-1)],["nexttrack",()=>void play(current+1)]]){try{navigator.mediaSession.setActionHandler(event,fn)}catch{}}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register(new URL("./sw.js",document.baseURI),{updateViaCache:"none"}).catch(()=>{});
 renderList();paint();updateTime();paintOffline();
 const splash=by("splash");
 if(splash){
- requestAnimationFrame(()=>{splash.classList.add("ready");setTimeout(()=>{splash.hidden=true},420)});
+ requestAnimationFrame(()=>{
+  if(tv){
+   const reduced=motionPref.matches;
+   splash.classList.add("tv-intro");
+   setTimeout(()=>splash.classList.add("ready"),reduced?0:1220);
+   setTimeout(()=>{splash.hidden=true},reduced?100:1610);
+  }else {
+   splash.classList.add("ready");setTimeout(()=>{splash.hidden=true},420);
+  }
+ });
 }
 })();
