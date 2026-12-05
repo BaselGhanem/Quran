@@ -1,0 +1,122 @@
+(() => {
+"use strict";
+const by=id=>document.getElementById(id);
+const panel=by("prayer-panel"), opener=by("prayer-open"), close=by("prayer-close");
+const modeButtons=Array.from(panel.querySelectorAll("[data-theme]"));
+const timeGrid=by("prayer-times"), timeToggle=by("prayer-table-toggle"), status=by("prayer-status");
+const themeKey="sakinah:prayer-theme:v1";
+const themes=["mihrab","sidebar","curtain"];
+const labels=["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
+const prayerIndices=[0,2,3,4,5]; // Sunrise is shown in the schedule, not counted as a prayer.
+const invocations=["سبحان الله وبحمده","سبحان الله العظيم","الحمد لله","لا إله إلا الله","الله أكبر","لا حول ولا قوة إلا بالله","أستغفر الله"];
+const digits=new Intl.NumberFormat("ar-JO-u-nu-arab",{useGrouping:false});
+const clock=new Intl.DateTimeFormat("en-GB-u-nu-latn",{timeZone:"Asia/Amman",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+const dateText=new Intl.DateTimeFormat("ar-JO",{timeZone:"Asia/Amman",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const storage=()=>{
+ try{return localStorage.getItem(themeKey)}catch{return null}
+};
+let theme=themes.includes(storage())?storage():"mihrab";
+let data=null,loading=null,failed=false,shownDay=null,clockTimer=0,dhikrTimer=0,dhikrIndex=0,curtainExpanded=false;
+const cells=labels.map((label,i)=>{
+ const tile=document.createElement("div"),name=document.createElement("dt"),time=document.createElement("dd");
+ tile.className=i===1?"prayer-time sunrise":"prayer-time";
+ name.textContent=label;time.textContent="—";time.dir="ltr";tile.append(name,time);timeGrid.append(tile);
+ return {tile,time};
+});
+const valid=values=>Array.isArray(values)&&values.length===6&&values.every((m,i)=>Number.isInteger(m)&&m>=0&&m<1440&&(!i||m>values[i-1]));
+const id=(y,m,d)=>[y,m,d].map((n,i)=>String(n).padStart(i?2:4,"0")).join("-");
+function wallClock(now){
+ const parts={};
+ for(const p of clock.formatToParts(now)){if(p.type!=="literal")parts[p.type]=Number(p.value)}
+ const {year,month,day,hour,minute,second}=parts;
+ const tomorrow=new Date(Date.UTC(year,month-1,day+1));
+ return {today:id(year,month,day),tomorrow:id(tomorrow.getUTCFullYear(),tomorrow.getUTCMonth()+1,tomorrow.getUTCDate()),seconds:hour*3600+minute*60+second};
+}
+function clockTime(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function unit(value,singular,dual,plural){
+ if(value===1)return singular;
+ if(value===2)return dual;
+ return digits.format(value)+" "+(value>=3&&value<=10?plural:singular);
+}
+function remaining(seconds){
+ const m=Math.max(1,Math.ceil(seconds/60)),hours=Math.floor(m/60),minutes=m%60;
+ return "متبقي "+[hours?unit(hours,"ساعة","ساعتان","ساعات"):"",minutes?unit(minutes,"دقيقة","دقيقتان","دقائق"):""].filter(Boolean).join(" و");
+}
+function nextEvent(now){
+ const today=data?.[now.today];
+ if(!valid(today))return null; // Never display invented or carried-forward prayer times.
+ for(const index of prayerIndices)if(today[index]*60>now.seconds)return {index,minutes:today[index],diff:today[index]*60-now.seconds,day:"today"};
+ const tomorrow=data?.[now.tomorrow];
+ if(valid(tomorrow))return {index:0,minutes:tomorrow[0],diff:86400+tomorrow[0]*60-now.seconds,day:"tomorrow"};
+ return null;
+}
+function paint(){
+ const current=new Date(), now=wallClock(current), today=data?.[now.today], next=nextEvent(now);
+ if(now.today!==shownDay||valid(today)&&cells[0].time.textContent==="—"){
+  shownDay=now.today;by("prayer-date").textContent=dateText.format(current);
+  for(let i=0;i<cells.length;i++)cells[i].time.textContent=valid(today)?clockTime(today[i]):"—";
+ }
+ for(let i=0;i<cells.length;i++){
+  if(next?.day==="today"&&next.index===i)cells[i].tile.setAttribute("aria-current","true");
+  else cells[i].tile.removeAttribute("aria-current");
+ }
+ by("prayer-next").textContent=next?(labels[next.index]+(next.day==="tomorrow"?" غدًا":"")):"—";
+ by("prayer-next-time").textContent=next?clockTime(next.minutes):"";
+ by("prayer-remaining").textContent=next?remaining(next.diff):"—";
+ status.textContent=next?"":failed?"تعذّر تحميل المواقيت. جرّب فتحها مجددًا.":!data?"جارٍ تحميل مواقيت عمّان…":!valid(today)?"الجدول الرسمي المتاح لا يشمل هذا اليوم.":"موعد فجر الغد غير متاح في الجدول الرسمي.";
+}
+function fetchTimes(){
+ if(data||loading)return;
+ failed=false;
+ loading=fetch(new URL("./tv/prayer-amman.json?v=1",document.baseURI),{credentials:"same-origin"}).then(r=>{
+  if(!r.ok)throw new Error("Calendar unavailable");
+  return r.json();
+ }).then(j=>{
+  if(j.timezone!=="Asia/Amman"||!j.rows||!Object.keys(j.rows).length)throw new Error("Calendar format");
+  data=j.rows;
+ }).catch(()=>{failed=true}).finally(()=>{loading=null;if(panel.open)paint()});
+}
+function applyTheme(value,save=false){
+ if(!themes.includes(value))return;
+ theme=value;panel.dataset.prayerTheme=value;
+ document.body.classList.toggle("prayer-sidebar",panel.open&&value==="sidebar");
+ for(const button of modeButtons)button.setAttribute("aria-pressed",String(button.dataset.theme===value));
+ timeToggle.hidden=value!=="curtain";
+ timeToggle.setAttribute("aria-expanded",String(curtainExpanded));
+ timeToggle.textContent=curtainExpanded?"إخفاء الجدول":"كل المواقيت";
+ timeGrid.hidden=value==="curtain"&&!curtainExpanded;
+ if(save)try{localStorage.setItem(themeKey,value)}catch{}
+}
+function startDhikr(){
+ clearInterval(dhikrTimer);
+ by("prayer-dhikr").textContent=invocations[dhikrIndex];
+ dhikrTimer=setInterval(()=>{
+  if(document.hidden)return;
+  dhikrIndex=(dhikrIndex+1)%invocations.length;
+  by("prayer-dhikr").textContent=invocations[dhikrIndex];
+ },10000);
+}
+opener.addEventListener("click",()=>{
+ if(panel.open)return;
+ curtainExpanded=false;applyTheme(theme);
+ if(typeof panel.showModal==="function")panel.showModal();
+ else panel.setAttribute("open","");
+ document.body.classList.toggle("prayer-sidebar",theme==="sidebar");
+ panel.scrollTop=0;paint();fetchTimes();startDhikr();
+ clockTimer=setInterval(()=>{if(!document.hidden)paint()},1000);
+ panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+});
+close.addEventListener("click",()=>{
+ if(typeof panel.close==="function")panel.close();
+ else {panel.removeAttribute("open");finishClose()}
+});
+function finishClose(){
+ document.body.classList.remove("prayer-sidebar");
+ clearInterval(clockTimer);clearInterval(dhikrTimer);
+ opener.focus({preventScroll:true});
+}
+panel.addEventListener("close",finishClose);
+document.addEventListener("visibilitychange",()=>{if(panel.open&&!document.hidden)paint()});
+for(const button of modeButtons)button.addEventListener("click",()=>applyTheme(button.dataset.theme,true));
+timeToggle.addEventListener("click",()=>{curtainExpanded=!curtainExpanded;applyTheme(theme)});
+})();
