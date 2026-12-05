@@ -256,3 +256,16 @@ linear-gradient(#9ce1bf8a,#9ce1bf8a) bottom left/1px 12px no-repeat}
 .masthead .brand img{box-shadow:0 0 15px #66cc9b23}
 .overline::before,.overline::after{content:"";display:block;width:20px;height:1px;background:linear-gradient(90deg,transparent,#9ce1bf95)}
 .overline::after{transform:rotate(180deg)}
+
+/* Keep the full ink bounds, including Quranic vowel and recitation marks. */
+.verse-theater{gap:0}
+.ayah-box{padding-block:8px 9px}
+#ayah-text.actual-ayah{line-height:1.9;padding-block:.1em .18em;padding-inline:.2em}
+#ayah-text.short-ayah{line-height:1.9}
+.ticker-window{mask-image:none}
+#ticker-line{line-height:1.95;padding-block:.1em .18em;padding-inline:16px}
+@media(max-height:435px) and (orientation:landscape){
+ .ayah-box{padding-block:4px 5px}
+ #ayah-text.actual-ayah,#ayah-text.short-ayah{line-height:1.8}
+ #ticker-line{line-height:1.9}
+}

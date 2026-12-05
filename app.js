@@ -8,7 +8,7 @@ const saved=get(),valid=n=>Number.isInteger(n)&&n>=1&&n<=names.length;
 const url=n=>base+String(n).padStart(3,"0")+".mp3";
 let current=valid(saved.surah)?saved.surah:1,resume=Number.isFinite(saved.seconds)?Math.max(0,saved.seconds):0;
 const motionPref=matchMedia("(prefers-reduced-motion: reduce)");
-let motionMode=!motionPref.matches,tickerRow=null,tickerFrame=0,tickerPan=0;
+let tickerRow=null,tickerFrame=0,tickerPan=0;
 let versePage=0,versePages=[],verseValue="",verseIsActual=false;
 let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,ayahRows=null,ayahSurah=0,ayahStatus="idle",ayahVersion=0,printedVerse=null;
 function showAyah(){
@@ -17,10 +17,6 @@ function showAyah(){
  const value=row?row.text:ayahStatus==="loading"?"جار تحميل المزامنة…":ayahStatus==="error"?"المزامنة غير متاحة الآن":ayahStatus==="ready"?" ":"تظهر عند التشغيل";
  const key=label+"|"+value;if(printedVerse===key)return;printedVerse=key;
  by("ayah-ref").textContent=label;
- const position=row?ayahRows.indexOf(row):-1;
- for(const [id,neighbor] of [["ayah-before",position>0?ayahRows[position-1]:null],["ayah-after",position>=0?ayahRows[position+1]:null]]){
-  const e=by(id);e.hidden=!neighbor;e.textContent=neighbor?.text||"";
- }
  const box=by("ayah-box");box.classList.toggle("spotlight",!!row);
  const t=by("ayah-text");verseValue=value;verseIsActual=!!row;tickerRow=row;versePage=0;t.classList.toggle("actual-ayah",!!row);paginateVerse();
  if(row&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -46,8 +42,7 @@ function startTicker(){
 }
 function showVersePage(){
  const count=versePages.length;
- const long=count>1&&!!tickerRow, moving=long&&motionMode;
- const mode=by("verse-mode");mode.hidden=!long;mode.setAttribute("aria-pressed",String(moving));mode.textContent=moving?"عرض ثابت":"عرض متحرك";
+ const long=count>1&&!!tickerRow, moving=long&&!motionPref.matches;
  by("ayah-text").textContent=versePages[versePage]||verseValue;by("ayah-text").hidden=moving;
  by("ticker-window").hidden=!moving;
  if(moving)by("ticker-line").textContent=verseValue;
@@ -90,8 +85,7 @@ function paginateVerse(){
  }
  versePage=Math.min(versePage,versePages.length-1);showVersePage();
 }
-by("verse-mode").onclick=()=>{motionMode=!motionMode;showVersePage()};
-if(motionPref.addEventListener)motionPref.addEventListener("change",e=>{if(e.matches){motionMode=false;showVersePage()}});
+if(motionPref.addEventListener)motionPref.addEventListener("change",showVersePage);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)startTicker()});
 by("verse-back").onclick=()=>{if(versePage>0){versePage--;showVersePage()}};
 by("verse-forward").onclick=()=>{if(versePage+1<versePages.length){versePage++;showVersePage()}};

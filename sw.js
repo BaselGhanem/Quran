@@ -1,4 +1,4 @@
-const version="sakinah-shell-v6",files=["./","./index.html","./style.css?v=6","./app.js?v=6","./surahs.js?v=5","./verses.js?v=5","./fflate.min.js?v=5","./quran-uthmani.txt.gz?v=5","./icon.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
+const version="sakinah-shell-v7",files=["./","./index.html","./style.css?v=7","./app.js?v=7","./surahs.js?v=5","./verses.js?v=5","./fflate.min.js?v=5","./quran-uthmani.txt.gz?v=5","./icon.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("sakinah-")&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const offlineName="quran-offline-tracks-v1";
