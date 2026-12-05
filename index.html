@@ -5,10 +5,19 @@
 <meta name="theme-color" content="#0b2421">
 <meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
 <title>سَكِينَة | تلاوات ناصر القطامي</title>
-<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=5">
-<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=5" defer></script>
+<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=6">
+<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=6" defer></script>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-content">
+    <i class="splash-corner tr"></i><i class="splash-corner tl"></i><i class="splash-corner br"></i><i class="splash-corner bl"></i>
+    <span class="splash-scan"></span>
+    <svg class="splash-mark" viewBox="0 0 112 112"><path d="M56 4l15 15h22v22l15 15-15 15v22H71l-15 15-15-15H19V71L4 56l15-15V19h22Z" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="m56 15 41 41-41 41-41-41Z" fill="none" stroke="currentColor" stroke-width="1" opacity=".38"/></svg>
+    <img class="splash-icon" src="./icon.svg" alt="" width="50" height="50">
+    <strong>سَكِينَة</strong><small>تصميم باسل غانم</small><span class="splash-terminal" dir="ltr">SAKINAH / INIT <i></i></span>
+  </div>
+</div>
 <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <symbol id="play-symbol" viewBox="0 0 24 24"><path d="M8 4.6v14.8L20 12z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="pause-symbol" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="2.7"/></symbol>
@@ -18,7 +27,7 @@
 <symbol id="full-symbol" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4m-8 0H4v-4"/></symbol>
 </svg>
 <header class="masthead">
- <div class="brand"><img src="./icon.svg" width="43" height="43" alt=""><div><strong>سَكِينَة</strong><small>المصحف الصوتي</small></div></div>
+ <div class="brand"><img src="./icon.svg" width="43" height="43" alt=""><div><strong>سَكِينَة</strong><small class="author-credit">تصميم باسل غانم</small></div></div>
  <div class="header-end"><button id="reader" class="reader-toggle" type="button" aria-pressed="false" aria-controls="surah-library">وضع القراءة</button><button id="install" class="install" type="button">تثبيت التطبيق</button><span class="online" id="connection"><i></i> بث مباشر عبر الإنترنت</span><button class="icon compact" id="fullscreen" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="ico"><use href="#full-symbol"/></svg></button></div>
 </header>
 <main class="console">
@@ -53,8 +62,8 @@
  </section>
 </main>
 <footer class="footer"><div class="footer-actions"><button id="about" type="button">حول التطبيق</button><button id="refresh" class="refresh" type="button" aria-label="تحديث التطبيق من الإنترنت" title="تحديث التطبيق"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6"/></svg></button></div></footer>
-<dialog id="about-panel"><h2>حول سكينة</h2><p>مصحف صوتي بتلاوة الشيخ ناصر القطامي، برواية حفص عن عاصم.</p><p><a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">النص القرآني العثماني من مشروع Tanzil</a><br><a href="https://www.mp3quran.net/ar/qtm" target="_blank" rel="noopener noreferrer">التلاوة والمزامنة من MP3Quran</a></p><form method="dialog"><button class="install">إغلاق</button></form></dialog>
+<dialog id="about-panel"><h2>حول سكينة</h2><p><strong>تصميم وتطوير باسل غانم</strong></p><p>مصحف صوتي بتلاوة الشيخ ناصر القطامي، برواية حفص عن عاصم.</p><p><a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">النص القرآني العثماني من مشروع Tanzil</a><br><a href="https://www.mp3quran.net/ar/qtm" target="_blank" rel="noopener noreferrer">التلاوة والمزامنة من MP3Quran</a></p><form method="dialog"><button class="install">إغلاق</button></form></dialog>
 <dialog id="install-help"><h2>تثبيت سكينة</h2><p>في Chrome، افتح قائمة ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><form method="dialog"><button class="install">تمام</button></form></dialog><audio id="audio" preload="none"></audio>
-<noscript><p class="noscript">فعّل JavaScript للاستماع من المشغّل، أو افتح <a href="https://www.mp3quran.net/ar/qtm">صفحة القارئ</a>.</p></noscript>
+<noscript><style>.splash{display:none}</style><p class="noscript">فعّل JavaScript للاستماع من المشغّل، أو افتح <a href="https://www.mp3quran.net/ar/qtm">صفحة القارئ</a>.</p></noscript>
 </body>
 </html>

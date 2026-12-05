@@ -292,4 +292,8 @@ by("install").onclick=async()=>{if(installPrompt){const p=installPrompt;installP
 if("mediaSession" in navigator)for(const [event,fn] of [["play",()=>void play()],["pause",()=>audio.pause()],["previoustrack",()=>void play(current-1)],["nexttrack",()=>void play(current+1)]]){try{navigator.mediaSession.setActionHandler(event,fn)}catch{}}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
 renderList();paint();updateTime();paintOffline();
+const splash=by("splash");
+if(splash){
+ requestAnimationFrame(()=>{splash.classList.add("ready");setTimeout(()=>{splash.hidden=true},420)});
+}
 })();
