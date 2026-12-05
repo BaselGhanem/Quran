@@ -222,7 +222,14 @@ async function choosePart(){
  }
 }
 juz.addEventListener("change",()=>void choosePart());
-function toggle(n=current){if(n===current&&!audio.paused)audio.pause();else void play(n)}
+function toggle(n=current){
+ if(!valid(n)||partPending)return;
+ if(n===current&&!audio.paused){audio.pause();return}
+ setReader(true);
+ // Start media in the same tap, before fullscreen can consume user activation.
+ void play(n);
+ requestFullScreen(false);
+}
 by("play").onclick=()=>toggle();
 by("prev").onclick=()=>{clearPart();void play(current-1)};
 by("next").onclick=()=>{clearPart();void play(current+1)};
@@ -252,15 +259,36 @@ audio.addEventListener("ended",async()=>{
 });
 function network(){by("connection").lastChild.textContent=navigator.onLine?" الاستماع عبر الإنترنت":" لا يوجد اتصال بالإنترنت"}
 addEventListener("online",network);addEventListener("offline",network);network();
-const reader=by("reader"),library=by("surah-library");
-reader.addEventListener("click",()=>{
- const enabled=reader.getAttribute("aria-pressed")!=="true";
+const reader=by("reader"),library=by("surah-library"),full=by("fullscreen");
+function setReader(enabled){
  reader.setAttribute("aria-pressed",String(enabled));
  reader.textContent=enabled?"إظهار السور":"وضع القراءة";
- library.hidden=enabled;document.body.classList.toggle("reading",enabled);requestAnimationFrame(paginateVerse);
-});
-by("fullscreen").hidden=!document.fullscreenEnabled;
-by("fullscreen").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen()?.catch(()=>status("ملء الشاشة غير متاح في هذا المتصفح."))};
+ library.hidden=enabled;
+ document.body.classList.toggle("reading",enabled);
+ requestAnimationFrame(paginateVerse);
+}
+reader.addEventListener("click",()=>setReader(reader.getAttribute("aria-pressed")!=="true"));
+const fullscreenElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fullscreenRequest=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+function requestFullScreen(showError){
+ if(fullscreenElement())return;
+ if(!fullscreenRequest){if(showError)status("ملء الشاشة غير متاح في هذا المتصفح.");return}
+ try{
+  Promise.resolve(fullscreenRequest.call(document.documentElement)).catch(()=>{if(showError)status("ملء الشاشة غير متاح في هذا المتصفح.")});
+ }catch{if(showError)status("ملء الشاشة غير متاح في هذا المتصفح.")}
+}
+function paintFullscreen(){
+ const label=fullscreenElement()?"الخروج من ملء الشاشة":"ملء الشاشة";
+ full.setAttribute("aria-label",label);full.title=label;
+}
+full.hidden=!fullscreenRequest||!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+full.onclick=()=>{
+ if(!fullscreenElement()){requestFullScreen(true);return}
+ const exit=document.exitFullscreen||document.webkitExitFullscreen;
+ if(exit)Promise.resolve(exit.call(document)).catch(()=>{});
+};
+document.addEventListener("fullscreenchange",paintFullscreen);
+document.addEventListener("webkitfullscreenchange",paintFullscreen);
 const refresh=by("refresh");
 refresh.addEventListener("click",async()=>{
  if(!navigator.onLine){status("اشبك بالإنترنت أول عشان تحدّث التطبيق.");return}
