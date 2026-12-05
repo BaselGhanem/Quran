@@ -7,6 +7,7 @@ const get=()=>{try{return JSON.parse(localStorage.getItem(pref))||{}}catch{retur
 const saved=get(),valid=n=>Number.isInteger(n)&&n>=1&&n<=names.length;
 const url=n=>base+String(n).padStart(3,"0")+".mp3";
 let current=valid(saved.surah)?saved.surah:1,resume=Number.isFinite(saved.seconds)?Math.max(0,saved.seconds):0;
+let versePage=0,versePages=[],verseValue="",verseIsActual=false;
 let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,ayahRows=null,ayahSurah=0,ayahStatus="idle",ayahVersion=0,printedVerse=null;
 function showAyah(){
  const row=ayahStatus==="ready"?window.SakinahVerses.atTime(ayahRows,audio.currentTime*1000):null;
@@ -19,12 +20,49 @@ function showAyah(){
   const e=by(id);e.hidden=!neighbor;e.textContent=neighbor?.text||"";
  }
  const box=by("ayah-box");box.classList.toggle("spotlight",!!row);
- const t=by("ayah-text");t.textContent=value;t.classList.toggle("actual-ayah",!!row);t.scrollTop=0;
+ const t=by("ayah-text");verseValue=value;verseIsActual=!!row;versePage=0;t.classList.toggle("actual-ayah",!!row);paginateVerse();
  if(row&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
    t.animate?.([{opacity:.65,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"ease-out"});
    box.animate?.([{boxShadow:"inset 0 0 14px #e1bf8212"},{boxShadow:"inset 0 0 30px #e1bf8226"}],{duration:330,easing:"ease-out"});
  }
 }
+function showVersePage(){
+ const count=versePages.length;
+ by("ayah-text").textContent=versePages[versePage]||verseValue;
+ by("verse-pages").hidden=count<2;
+ by("verse-page-label").textContent=ar.format(versePage+1)+"/"+ar.format(count);
+ by("verse-back").disabled=versePage===0;by("verse-forward").disabled=versePage>=count-1;
+}
+function paginateVerse(){
+ const t=by("ayah-text");t.style.fontSize="";t.style.maxHeight="";t.textContent=verseValue;
+ versePages=[verseValue];
+ if(verseIsActual&&t.clientWidth&&t.scrollHeight>t.clientHeight+1){
+  const style=getComputedStyle(t),original=parseFloat(style.fontSize);
+  t.style.maxHeight=t.clientHeight+"px";
+  const min=Math.max(20,Math.ceil(original*.78));
+  for(let size=Math.floor(original)-1;size>=min&&t.scrollHeight>t.clientHeight+1;size--)t.style.fontSize=size+"px";
+ }
+ if(verseIsActual&&t.clientWidth&&t.scrollHeight>t.clientHeight+1){
+  const words=verseValue.match(/\S+\s*|^\s+/g)||[];
+  if(words.join("")===verseValue){
+   versePages=[];
+   for(let start=0;start<words.length;){
+    let lo=start+1,hi=words.length,best=lo;
+    while(lo<=hi){
+     const end=(lo+hi)>>1;
+     t.textContent=words.slice(start,end).join("");
+     if(t.scrollHeight<=t.clientHeight+1){best=end;lo=end+1}else hi=end-1;
+    }
+    versePages.push(words.slice(start,best).join(""));start=best;
+   }
+  }
+ }
+ versePage=Math.min(versePage,versePages.length-1);showVersePage();
+}
+by("verse-back").onclick=()=>{if(versePage>0){versePage--;showVersePage()}};
+by("verse-forward").onclick=()=>{if(versePage+1<versePages.length){versePage++;showVersePage()}};
+addEventListener("resize",paginateVerse);
+document.fonts?.ready.then(paginateVerse);
 function prepareAyah(n){
  if(ayahSurah===n&&(ayahStatus==="loading"||ayahStatus==="ready"))return;
  const token=++ayahVersion;ayahSurah=n;ayahStatus="loading";ayahRows=null;showAyah();
@@ -32,11 +70,10 @@ function prepareAyah(n){
  window.SakinahVerses.getTrack(n).then(rows=>{if(token!==ayahVersion||n!==current)return;ayahRows=rows;ayahStatus="ready";showAyah()})
  .catch(()=>{if(token!==ayahVersion||n!==current)return;ayahStatus="error";showAyah()});
 }
-by("continuous").checked=saved.continuous===true;
 function persist(force=false){
  const pos=Number.isFinite(audio.duration)?Math.floor(audio.currentTime):Math.floor(resume);
  if(!force&&pos===lastStored)return;
- lastStored=pos;try{localStorage.setItem(pref,JSON.stringify({surah:current,seconds:pos,continuous:by("continuous").checked}))}catch{}
+ lastStored=pos;try{localStorage.setItem(pref,JSON.stringify({surah:current,seconds:pos}))}catch{}
 }
 function time(s){if(!Number.isFinite(s)||s<0)return "–:––";s=Math.floor(s);const m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0")}
 function status(t=""){by("status").textContent=t}
@@ -121,7 +158,6 @@ by("next").onclick=()=>{clearPart();void play(current+1)};
 for(const area of [list,document.querySelector(".quick")])area.addEventListener("click",e=>{const b=e.target.closest("[data-surah]");if(b){clearPart();toggle(Number(b.dataset.surah))}});
 by("search").addEventListener("input",()=>{list.scrollTop=0;renderList();paintSelection()});
 by("search").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=list.querySelector("button");if(b){e.preventDefault();b.click();by("search").blur()}}});
-by("continuous").onchange=()=>persist(true);
 seek.addEventListener("input",()=>{if(Number.isFinite(audio.duration)){audio.currentTime=audio.duration*Number(seek.value)/1000;updateTime()}});
 audio.addEventListener("loadedmetadata",()=>{if(resume>0&&resume<audio.duration-0.5)audio.currentTime=resume;resume=0;updateTime();paint()});
 audio.addEventListener("seeked",showAyah);
@@ -130,7 +166,7 @@ audio.addEventListener("playing",()=>{status();paint()});
 audio.addEventListener("pause",()=>{if(!failed)status();paint();persist(true)});
 audio.addEventListener("waiting",()=>{if(!audio.paused)status("جار تحميل التلاوة…")});
 audio.addEventListener("error",()=>{failed=true;status("التلاوة ما تحمّلت. تأكد من الاتصال وجرّب تشغيلها مرة ثانية.");paint()});
-audio.addEventListener("ended",()=>{resume=0;try{localStorage.setItem(pref,JSON.stringify({surah:current,seconds:0,continuous:by("continuous").checked}))}catch{}if(by("continuous").checked&&current<names.length)void play(current+1);else{status("انتهت التلاوة.");paint()}});
+audio.addEventListener("ended",()=>{resume=0;try{localStorage.setItem(pref,JSON.stringify({surah:current,seconds:0}))}catch{}status("انتهت التلاوة.");paint()});
 function network(){by("connection").lastChild.textContent=navigator.onLine?" الاستماع عبر الإنترنت":" لا يوجد اتصال بالإنترنت"}
 addEventListener("online",network);addEventListener("offline",network);network();
 const reader=by("reader"),library=by("surah-library");
@@ -138,10 +174,28 @@ reader.addEventListener("click",()=>{
  const enabled=reader.getAttribute("aria-pressed")!=="true";
  reader.setAttribute("aria-pressed",String(enabled));
  reader.textContent=enabled?"إظهار السور":"وضع القراءة";
- library.hidden=enabled;document.body.classList.toggle("reading",enabled);
+ library.hidden=enabled;document.body.classList.toggle("reading",enabled);requestAnimationFrame(paginateVerse);
 });
 by("fullscreen").hidden=!document.fullscreenEnabled;
 by("fullscreen").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen()?.catch(()=>status("ملء الشاشة غير متاح في هذا المتصفح."))};
+const refresh=by("refresh");
+refresh.addEventListener("click",async()=>{
+ if(!navigator.onLine){status("اشبك بالإنترنت أول عشان تحدّث التطبيق.");return}
+ if(!audio.paused&&!confirm("التحديث رح يوقف الصوت لحظة ويحفظ مكانك. نحدّث؟"))return;
+ refresh.disabled=true;refresh.setAttribute("aria-busy","true");status("بفحص التحديث…");
+ const fresh=new URL(location.href);fresh.searchParams.set("refresh",Date.now().toString(36));fresh.hash="";
+ const control=new AbortController();const timer=setTimeout(()=>control.abort(),7000);
+ try{
+  const check=await fetch(fresh.href,{cache:"no-store",signal:control.signal});
+  if(!check.ok)throw Error("Site unreachable");
+  if("serviceWorker" in navigator){
+   const update=navigator.serviceWorker.getRegistration().then(reg=>reg?.update()).catch(()=>{});
+   await Promise.race([update,new Promise(resolve=>setTimeout(resolve,1100))]);
+  }
+  persist(true);location.replace(fresh.href);
+ }catch{status("ما قدرنا نوصل للتحديث. جرّب مرة ثانية وإنت عالنت.")}
+ finally{clearTimeout(timer);refresh.disabled=false;refresh.removeAttribute("aria-busy")}
+});
 by("about").onclick=()=>by("about-panel").showModal();
 function installed(){by("install").hidden=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e});addEventListener("appinstalled",()=>{by("install").hidden=true;installPrompt=null});

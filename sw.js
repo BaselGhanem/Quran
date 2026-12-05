@@ -1,4 +1,4 @@
-const version="sakinah-shell-v3",files=["./","./index.html","./style.css?v=3","./app.js?v=3","./surahs.js?v=3","./verses.js?v=3","./fflate.min.js?v=3","./quran-uthmani.txt.gz?v=3","./icon.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
+const version="sakinah-shell-v4",files=["./","./index.html","./style.css?v=4","./app.js?v=4","./surahs.js?v=4","./verses.js?v=4","./fflate.min.js?v=4","./quran-uthmani.txt.gz?v=4","./icon.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("sakinah-")&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

@@ -4,7 +4,8 @@ Installable Arabic Quran player for small landscape car displays and phones. Ope
 
 - Recitation: [Nasser Alqatami, Hafs murattal (MP3Quran)](https://www.mp3quran.net/ar/qtm), full audio streamed directly from its original provider; no audio files are republished here.
 - Reading mode: hide/show the surah list without changing playback. The illuminated panel follows the active ayah; nearby verses use a quieter treatment where screen space permits.
-- Parts: the part picker starts at the reference listed in the official [Tanzil Quran Metadata](https://tanzil.net/docs/quran_metadata). Use the automatic next-surah toggle if you want to keep playing after the current surah.
+- Parts: the part picker starts at the reference listed in the official [Tanzil Quran Metadata](https://tanzil.net/docs/quran_metadata). Playback stops when the current surah ends.
 - Timing: [MP3Quran](https://www.mp3quran.net/ar/timing-api), read ID 86, which identifies the exact same audio folder. Missing or invalid per-ayah timestamps never trigger guessed highlighting.
 - Quran text: [Tanzil Project](https://tanzil.net/download/), Uthmani 1.1 UTF-8, downloaded from the official site. The gzip file contains the verbatim download including its copyright and terms; the browser verifies its SHA-256 before display. The renderer separates the unnumbered opening basmala from verse one where applicable, following [Tanzil’s documentation](https://tanzil.net/docs/a_note_on_bismillah).
+- The small refresh icon beside About checks the network and reopens the latest version without clearing the saved listening position.
 - Browsers without native gzip streaming use the bundled MIT-licensed fflate 0.8.2 decoder. Both paths verify the same Tanzil text checksum before display; no unverified text is substituted.

@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const textURL="./quran-uthmani.txt.gz?v=3", timingURL="https://www.mp3quran.net/api/v3/ayat_timing";
+const textURL="./quran-uthmani.txt.gz?v=4", timingURL="https://www.mp3quran.net/api/v3/ayat_timing";
 const sha256="bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8";
 let edition;
 async function getWithDeadline(url){
