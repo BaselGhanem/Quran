@@ -2,11 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b2421">
+<meta name="theme-color" content="#0c1815">
 <meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
 <title>سَكِينَة | تلاوات ناصر القطامي</title>
-<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=7">
-<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=8" defer></script>
+<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=9">
+<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=9" defer></script>
 </head>
 <body>
 <div class="splash" id="splash" aria-hidden="true">
@@ -25,10 +25,13 @@
 <symbol id="prev-symbol" viewBox="0 0 24 24"><path d="M17 6v12M6 6l9 6-9 6z"/></symbol>
 <symbol id="search-symbol" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
 <symbol id="full-symbol" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4m-8 0H4v-4"/></symbol>
+<symbol id="minus-symbol" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="plus-symbol" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
 </svg>
 <header class="masthead">
  <div class="brand"><img src="./icon.svg" width="43" height="43" alt=""><div><strong>سَكِينَة</strong><small class="author-credit">تصميم باسل غانم</small></div></div>
- <div class="header-end"><button id="reader" class="reader-toggle" type="button" aria-pressed="false" aria-controls="surah-library">وضع القراءة</button><button id="install" class="install" type="button">تثبيت التطبيق</button><span class="online" id="connection"><i></i> بث مباشر عبر الإنترنت</span><button class="icon compact" id="fullscreen" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="ico"><use href="#full-symbol"/></svg></button></div>
+ <div class="clock"><time id="clock-time" dir="ltr">–:––</time><span id="clock-day"></span></div>
+ <div class="header-end"><button id="reader" class="reader-toggle" type="button" aria-pressed="false" aria-controls="surah-library">وضع القراءة</button><button id="install" class="install" type="button">تثبيت التطبيق</button><button class="icon compact" id="fullscreen" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg class="ico"><use href="#full-symbol"/></svg></button></div>
 </header>
 <main class="console">
  <section class="player" aria-labelledby="surah-title">
@@ -37,16 +40,18 @@
    <path d="M26 371V144q0-30 27-51l84-56q28-19 75-17l73 4 73-4q47-2 75 17l84 56q27 21 27 51v227" fill="none" stroke="currentColor" opacity=".5"/>
   </svg>
   <div class="player-content">
-   <div class="overline"><i></i> المصحف المرتل <i></i></div>
-   <div id="track-label" class="track-label">السورة المختارة</div>
-   <h1 id="surah-title">الفاتحة</h1>
-   <p class="reciter">الشيخ ناصر القطامي</p>
+   <div class="track"><h1 id="surah-title">الفاتحة</h1><p class="reciter">ناصر القطامي</p></div>
    <div class="verse-theater" id="verse-theater"><div class="ayah-box" id="ayah-box"><div class="ayah-bar"><div id="ayah-ref">الآية مع التلاوة</div><div class="verse-pages" id="verse-pages" hidden><button id="verse-back" type="button" aria-label="السطر السابق من الآية">‹</button><span id="verse-page-label"></span><button id="verse-forward" type="button" aria-label="السطر التالي من الآية">›</button></div></div><p id="ayah-text" lang="ar">تظهر عند التشغيل</p><div class="ticker-window" id="ticker-window" hidden><p id="ticker-line" lang="ar" dir="rtl"></p></div></div></div>
-   <div class="controls" role="group" aria-label="التحكم بالصوت">
+   <div class="control-deck"><div class="controls" role="group" aria-label="التحكم بالتشغيل">
     <button id="prev" class="icon" aria-label="السورة السابقة"><svg class="ico"><use href="#prev-symbol"/></svg></button>
     <button id="play" class="play" aria-label="تشغيل سورة الفاتحة"><svg class="ico"><use id="play-glyph" href="#play-symbol"/></svg><span id="play-label">تشغيل</span></button>
     <button id="next" class="icon" aria-label="السورة التالية"><svg class="ico"><use href="#next-symbol"/></svg></button>
    </div>
+   <div class="volume" role="group" aria-label="مستوى الصوت">
+    <button id="volume-down" class="icon" type="button" aria-label="خفض الصوت" title="خفض الصوت"><svg class="ico" aria-hidden="true"><use href="#minus-symbol"/></svg></button>
+    <output id="volume-level" dir="ltr" aria-live="polite" aria-label="مستوى الصوت الحالي">100%</output>
+    <button id="volume-up" class="icon" type="button" aria-label="رفع الصوت" title="رفع الصوت"><svg class="ico" aria-hidden="true"><use href="#plus-symbol"/></svg></button>
+   </div></div>
    <div class="progress"><label class="sr-only" for="seek">موضع التشغيل</label><input id="seek" type="range" min="0" max="1000" value="0" disabled><div class="times" dir="ltr"><span id="elapsed">0:00</span><span id="duration">–:––</span></div></div>
    <div class="play-foot"><button id="offline-save" class="offline-save" type="button" title="حفظ السورة للاستماع بدون نت">حفظ السورة</button><p id="status" role="status"></p></div>
   </div>

@@ -128,7 +128,6 @@ function paint(){
  by("play").disabled=partPending;
  const running=!audio.paused&&!audio.ended;
  by("surah-title").textContent=names[current-1];
- by("track-label").textContent=running?"تتلى الآن":resume>0?"آخر موضع استماع":"السورة المختارة";
  by("play-label").textContent=running?"إيقاف مؤقت":resume>0?"متابعة":"تشغيل";
  by("play").setAttribute("aria-label",`${running?"إيقاف مؤقت لسورة":"تشغيل سورة"} ${names[current-1]}`);
  by("play-glyph").setAttribute("href",running?"#pause-symbol":"#play-symbol");
@@ -184,7 +183,7 @@ saveOffline.onclick=async()=>{
 };
 function setTrack(n){
  current=n;resume=0;failed=false;paintOffline();ayahRows=null;ayahStatus="idle";ayahVersion++;audio.src=url(n);updateTime();paint();persist(true);
- if("mediaSession" in navigator&&typeof MediaMetadata!=="undefined")navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+names[n-1],artist:"ناصر القطامي",album:"المصحف المرتل"});
+ if("mediaSession" in navigator&&typeof MediaMetadata!=="undefined")navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+names[n-1],artist:"ناصر القطامي",album:"سكينة"});
 }
 async function play(n=current){
  if(!valid(n)||partPending)return;
@@ -257,8 +256,41 @@ audio.addEventListener("ended",async()=>{
  }
  if(current===finished&&audio.ended)void play(next);
 });
-function network(){by("connection").lastChild.textContent=navigator.onLine?" الاستماع عبر الإنترنت":" لا يوجد اتصال بالإنترنت"}
-addEventListener("online",network);addEventListener("offline",network);network();
+const dayLabel=new Intl.DateTimeFormat("ar-JO",{weekday:"long"});
+function paintClock(){
+ const now=new Date(),time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ by("clock-time").textContent=time;
+ by("clock-time").dateTime=time;
+ by("clock-day").textContent=dayLabel.format(now);
+}
+paintClock();setInterval(paintClock,1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)paintClock()});
+
+const volumeKey="sakinah:volume";
+try{
+ const settings=JSON.parse(localStorage.getItem(volumeKey));
+ if(Number.isFinite(settings?.volume)&&settings.volume>=.1&&settings.volume<=1)audio.volume=settings.volume;
+}catch{}
+function paintVolume(){
+ by("volume-level").textContent=Math.round(audio.volume*100)+"%";
+ by("volume-down").disabled=audio.volume<=.1;
+ by("volume-up").disabled=audio.volume>=1;
+}
+function storeVolume(){
+ paintVolume();
+ try{localStorage.setItem(volumeKey,JSON.stringify({volume:audio.volume}))}catch{}
+}
+function adjustVolume(step){
+ try{
+  const wanted=Math.min(1,Math.max(.1,(Math.round(audio.volume*10)+step)/10));
+  audio.volume=wanted;
+  if(Math.abs(audio.volume-wanted)>.01)status("استخدم أزرار صوت الجهاز لتغيير المستوى.");
+ }catch{status("استخدم أزرار صوت الجهاز لتغيير المستوى.")}
+ storeVolume();
+}
+by("volume-down").onclick=()=>adjustVolume(-1);
+by("volume-up").onclick=()=>adjustVolume(1);
+audio.addEventListener("volumechange",storeVolume);paintVolume();
 const reader=by("reader"),library=by("surah-library"),full=by("fullscreen");
 function setReader(enabled){
  reader.setAttribute("aria-pressed",String(enabled));
