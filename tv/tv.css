@@ -112,3 +112,15 @@ body.tv{--tv-gap:clamp(12px,2.2vh,26px);--tv-edge:clamp(22px,4vw,78px);--tv-ui:c
 @media(forced-colors:active){
  .tv.tv-focus-quiet button:focus,.tv.tv-focus-quiet input:focus,.tv.tv-focus-quiet select:focus,.tv.tv-focus-quiet a:focus{outline:2px solid Highlight}
 }
+/* A fleeting physical-remote legend; focus never moves to it. */
+.tv-color-hints{
+ position:fixed;inset-block-end:clamp(7px,1.7vh,24px);left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,29px);
+ border:1px solid #d6b98048;border-radius:99px;padding:.3em .8em;
+ background:#0c231ded;color:#f1e5cf;font:700 clamp(9px,1.65vh,20px)/1.35 Almarai,Arial,sans-serif;white-space:nowrap;pointer-events:none;opacity:1;transition:opacity .16s ease
+}
+.tv-color-hints span{display:inline-flex;align-items:center;gap:.3em}
+.tv-color-hints i{width:.68em;height:.68em;border-radius:50%;display:inline-block}
+.tv-key-red{background:#ee7477}.tv-key-green{background:#68d5a0}.tv-key-yellow{background:#eed472}.tv-key-blue{background:#82b6f4}
+.tv.tv-focus-quiet .tv-color-hints{opacity:0}
+.tv dialog>.tv-color-hints{position:absolute;inset-block-end:.35em}
+@media(prefers-reduced-motion:reduce){.tv-color-hints{transition:none}}

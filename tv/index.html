@@ -7,7 +7,7 @@
 <meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
 <title>سَكِينَة | التلفزيون</title>
 <link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=10"><link rel="stylesheet" href="./tv/tv.css?v=4">
-<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./tv/clock.js?v=1" defer></script><script src="./app.js?v=16" defer></script><script src="./tv/remote.js?v=5" defer></script>
+<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./tv/clock.js?v=1" defer></script><script src="./app.js?v=16" defer></script><script src="./tv/remote.js?v=6" defer></script>
 <link rel="stylesheet" href="./tv/prayer.css?v=4">
 <script src="./tv/prayer.js?v=5" defer></script>
 <link rel="stylesheet" href="./tv/opening.css?v=1">
@@ -84,6 +84,9 @@
   <div class="surah-list" id="surah-list" aria-label="قائمة السور"></div>
  </section>
 </main>
+<div id="tv-color-hints" class="tv-color-hints" aria-hidden="true">
+ <span><i class="tv-key-red"></i> السور</span><span><i class="tv-key-green"></i> تشغيل / إيقاف</span><span><i class="tv-key-yellow"></i> المواقيت</span><span><i class="tv-key-blue"></i> الإعدادات</span>
+</div>
 <footer class="footer"><div class="tv-hint" aria-label="أسهم للتنقل، موافق للاختيار"><span dir="ltr" aria-hidden="true">← ↑ ↓ →</span> للتنقل <span dir="ltr" aria-hidden="true">OK</span> للاختيار</div><div class="footer-actions"><button id="tv-settings" type="button" aria-haspopup="dialog" aria-controls="tv-settings-panel">الإعدادات</button><button id="about" type="button">حول التطبيق</button><button id="refresh" class="refresh" type="button" aria-label="تحديث التطبيق من الإنترنت" title="تحديث التطبيق"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6"/></svg></button></div></footer>
 <dialog id="prayer-panel" data-prayer-theme="mihrab" aria-labelledby="prayer-title">
  <div class="prayer-surface">

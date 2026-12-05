@@ -4,7 +4,14 @@ const by=id=>document.getElementById(id);
 const play=by("play"),reader=by("reader"),list=by("surah-list"),library=by("surah-library"),media=by("audio");
 // The control stays focused; only its ring sleeps after one idle second.
 let focusTimer=0;
+const hints=by("tv-color-hints");
+function placeHints(){
+ if(!hints)return;
+ const parent=document.querySelector("dialog[open]")||document.body;
+ if(hints.parentElement!==parent)parent.append(hints);
+}
 function revealFocus(){
+ placeHints();
  document.body.classList.remove("tv-focus-quiet");
  clearTimeout(focusTimer);
  focusTimer=setTimeout(()=>document.body.classList.add("tv-focus-quiet"),1000);
@@ -53,9 +60,32 @@ function directional(el,dir){
  }
  focus(winner);
 }
+const colorActions={
+ 403:"surahs",404:"play",405:"prayers",406:"settings",
+ ColorF0Red:"surahs",ColorF1Green:"play",ColorF2Yellow:"prayers",ColorF3Blue:"settings"
+};
+function shortcut(action){
+ const dialog=document.querySelector("dialog[open]");
+ if(action==="play"){if(!play.disabled)play.click();return}
+ if(action==="surahs"){
+  if(dialog)dialog.close();
+  if(library.hidden)reader.click();else focus(activeRow());
+ }else{
+  const selected=action==="prayers"?"prayer-panel":"tv-settings-panel";
+  if(dialog)dialog.close();
+  if(!dialog||dialog.id!==selected)by(action==="prayers"?"prayer-open":"tv-settings").click();
+ }
+ placeHints();
+}
 document.addEventListener("keydown",e=>{
  const el=document.activeElement,key=e.keyCode;
  if(e.defaultPrevented||e.ctrlKey||e.metaKey)return;
+ const action=colorActions[e.key]||colorActions[key];
+ if(action){
+  e.preventDefault();e.stopPropagation();
+  if(!e.repeat)shortcut(action);
+  return;
+ }
  if((key===13||e.key==="Enter")&&el===by("refresh")){
   e.preventDefault();el.click();return;
  }
