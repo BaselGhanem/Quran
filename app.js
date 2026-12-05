@@ -10,7 +10,7 @@ const url=n=>base+String(n).padStart(3,"0")+".mp3";
 let current=valid(saved.surah)?saved.surah:1,resume=Number.isFinite(saved.seconds)?Math.max(0,saved.seconds):0;
 const motionPref=matchMedia("(prefers-reduced-motion: reduce)");
 let tickerRow=null,tickerFrame=0,tickerPan=0,tvTicker=null,tvTickerAnchor=0,tvTickerDuration=0;
-let versePage=0,versePages=[],verseValue="",verseIsActual=false;
+let versePage=0,versePages=[],verseValue="",verseIsActual=false,tvMarquee=false;
 let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,ayahRows=null,ayahSurah=0,ayahStatus="idle",ayahVersion=0,printedVerse=null;
 function showAyah(){
  const row=ayahStatus==="ready"?window.SakinahVerses.atTime(ayahRows,audio.currentTime*1000):null;
@@ -68,7 +68,7 @@ function startTicker(){
 }
 function showVersePage(){
  const count=versePages.length;
- const long=count>1&&!!tickerRow, moving=long&&!motionPref.matches;
+ const long=(count>1||tvMarquee)&&!!tickerRow, moving=long&&!motionPref.matches;
  by("ayah-text").textContent=versePages[versePage]||verseValue;by("ayah-text").hidden=moving;
  by("ticker-window").hidden=!moving;
  if(moving)by("ticker-line").textContent=verseValue;
@@ -99,8 +99,27 @@ function fitTvVerse(t){
 function paginateVerse(){
  const t=by("ayah-text");t.hidden=false;by("ticker-window").hidden=true;t.style.fontSize="";t.style.maxHeight="";t.textContent=verseValue;
  versePages=[verseValue];t.classList.remove("short-ayah","tv-verse-fit");
- // Prefer the entire TV ayah on one screen, and reserve space for Arabic diacritics.
- if(tv&&verseIsActual&&fitTvVerse(t)){versePage=0;showVersePage();return}
+ tvMarquee=false;
+ if(tv&&verseIsActual){
+  // Judge long ayahs by their unwrapped width, not by whether tiny wrapped text could fit.
+  const line=by("ticker-line"),track=by("ticker-window");
+  line.style.fontSize="";
+  if(tickerRow&&!motionPref.matches&&verseValue.trim().split(/\s+/).length>12){
+   line.textContent=verseValue;
+   track.hidden=false;
+   // Keep the ticker in a safe area and avoid unnecessarily large layers on TV GPUs.
+   const available=track.clientWidth;
+   const defaultWidth=line.offsetWidth;
+   tvMarquee=available>0&&defaultWidth>available+20;
+   if(tvMarquee&&defaultWidth>available*3.8){
+    const size=parseFloat(getComputedStyle(line).fontSize);
+    const min=Math.max(22,Math.round(innerHeight*.038));
+    line.style.fontSize=Math.max(min,Math.floor(size*available*3.8/defaultWidth))+"px";
+   }
+   track.hidden=true;
+  }
+  if(tvMarquee||fitTvVerse(t)){versePage=0;showVersePage();return}
+ }
  // Short ayahs are always shown in full and never enter the paging/ticker path.
  if(verseIsActual&&verseValue.trim().split(/\s+/).length<=12&&t.clientWidth){
   t.classList.add("short-ayah");
@@ -132,7 +151,7 @@ function paginateVerse(){
  }
  versePage=Math.min(versePage,versePages.length-1);showVersePage();
 }
-if(motionPref.addEventListener)motionPref.addEventListener("change",showVersePage);
+if(motionPref.addEventListener)motionPref.addEventListener("change",tv?paginateVerse:showVersePage);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)startTicker();else if(tvTicker)tvTicker.pause()});
 by("verse-back").onclick=()=>{if(versePage>0){versePage--;showVersePage()}};
 by("verse-forward").onclick=()=>{if(versePage+1<versePages.length){versePage++;showVersePage()}};
