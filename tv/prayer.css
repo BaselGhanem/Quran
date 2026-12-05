@@ -75,3 +75,23 @@ body.tv.prayer-sidebar .console .player{grid-column:1}
 body.tv.prayer-sidebar .console .library{display:none!important}
 
 @media(max-height:500px){[data-prayer-theme=curtain] .prayer-surface{padding-block:8px;row-gap:6px}}
+/* Full-screen mihrab; the other two themes retain their distinct viewing layouts. */
+.tv #prayer-panel[data-prayer-theme=mihrab]{inset:0;margin:0;width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;--p-gap:clamp(7px,2.3vh,29px)}
+[data-prayer-theme=mihrab] .prayer-surface{min-height:100%;display:flex;flex-direction:column;padding:clamp(15px,4vh,56px) clamp(20px,5vw,98px)}
+[data-prayer-theme=mihrab] .prayer-hero{flex:1;align-content:center}
+[data-prayer-theme=mihrab] .prayer-hero h3{font-size:clamp(34px,11vh,155px)}
+[data-prayer-theme=mihrab] .prayer-time{font-size:clamp(13px,2.65vh,32px);padding-block:.85em}
+#prayer-hijri{color:var(--p-gold);font-size:.83em;margin:.1em 0 0}
+.prayer-head-actions{display:flex;gap:.45em;align-items:center;flex-shrink:0}
+.prayer-player-button{background:#f3d59b;border-color:#f3d59b;color:#112e24;gap:.32em;font-weight:800}
+.prayer-player-button .ico{width:1.1em;height:1.1em}
+[data-prayer-theme=sidebar] .prayer-head-actions{flex-wrap:wrap;justify-content:flex-end;max-width:47%}
+[data-prayer-theme=sidebar] .prayer-dhikr{grid-row:auto}
+.tv #clock-time #clock-period{display:inline;color:#edce91;font:700 .6em/1 Cairo,Almarai,Arial,sans-serif;margin-left:.25em}
+.tv #tv-settings{border:0;background:none;color:#dfcfab;text-decoration:underline}
+.tv #tv-settings-panel{width:min(52vw,1000px);max-width:none;border-radius:20px;border:1px solid #e4c89070;background:linear-gradient(145deg,#243e35,#101e1b);font-family:Almarai,Arial,sans-serif;padding:clamp(16px,3vw,48px)}
+.tv #tv-settings-panel h2,.tv #tv-settings-panel h3{font-family:Cairo,Almarai,Arial,sans-serif;color:#fff0d5;margin:.2em 0}
+.tv #tv-settings-panel h2{font-size:clamp(22px,4.5vh,55px)}
+.tv .tv-settings-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tv #tv-settings-panel .prayer-button{--p-text:#fff5df;--p-gold:#efd092}
+.tv #tv-settings-panel .prayer-themes{justify-content:flex-start;flex-wrap:wrap;margin-top:1.1em}

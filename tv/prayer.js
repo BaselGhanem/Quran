@@ -2,7 +2,9 @@
 "use strict";
 const by=id=>document.getElementById(id);
 const panel=by("prayer-panel"), opener=by("prayer-open"), close=by("prayer-close");
-const modeButtons=Array.from(panel.querySelectorAll("[data-theme]"));
+const settings=by("tv-settings-panel"),settingsOpen=by("tv-settings");
+const prayerPlay=by("prayer-play"),mainPlay=by("play"),audio=by("audio");
+const modeButtons=Array.from(settings.querySelectorAll("[data-theme]"));
 const timeGrid=by("prayer-times"), timeToggle=by("prayer-table-toggle"), status=by("prayer-status");
 const themeKey="sakinah:prayer-theme:v1";
 const themes=["mihrab","sidebar","curtain"];
@@ -12,6 +14,7 @@ const invocations=["سبحان الله وبحمده","سبحان الله ال�
 const digits=new Intl.NumberFormat("ar-JO-u-nu-arab",{useGrouping:false});
 const clock=new Intl.DateTimeFormat("en-GB-u-nu-latn",{timeZone:"Asia/Amman",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 const dateText=new Intl.DateTimeFormat("ar-JO",{timeZone:"Asia/Amman",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const hijriText=new Intl.DateTimeFormat("ar-JO-u-ca-islamic-umalqura",{timeZone:"Asia/Amman",day:"numeric",month:"long",year:"numeric"});
 const storage=()=>{
  try{return localStorage.getItem(themeKey)}catch{return null}
 };
@@ -20,7 +23,7 @@ let data=null,loading=null,failed=false,shownDay=null,clockTimer=0,dhikrTimer=0,
 const cells=labels.map((label,i)=>{
  const tile=document.createElement("div"),name=document.createElement("dt"),time=document.createElement("dd");
  tile.className=i===1?"prayer-time sunrise":"prayer-time";
- name.textContent=label;time.textContent="—";time.dir="ltr";tile.append(name,time);timeGrid.append(tile);
+ name.textContent=label;time.textContent="—";time.dir="rtl";tile.append(name,time);timeGrid.append(tile);
  return {tile,time};
 });
 const valid=values=>Array.isArray(values)&&values.length===6&&values.every((m,i)=>Number.isInteger(m)&&m>=0&&m<1440&&(!i||m>values[i-1]));
@@ -32,7 +35,7 @@ function wallClock(now){
  const tomorrow=new Date(Date.UTC(year,month-1,day+1));
  return {today:id(year,month,day),tomorrow:id(tomorrow.getUTCFullYear(),tomorrow.getUTCMonth()+1,tomorrow.getUTCDate()),seconds:hour*3600+minute*60+second};
 }
-function clockTime(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function clockTime(m){return (Math.floor(m/60)%12||12)+":"+String(m%60).padStart(2,"0")+" "+(m<720?"ص":"م")}
 function unit(value,singular,dual,plural){
  if(value===1)return singular;
  if(value===2)return dual;
@@ -53,7 +56,7 @@ function nextEvent(now){
 function paint(){
  const current=new Date(), now=wallClock(current), today=data?.[now.today], next=nextEvent(now);
  if(now.today!==shownDay||valid(today)&&cells[0].time.textContent==="—"){
-  shownDay=now.today;by("prayer-date").textContent=dateText.format(current);
+  shownDay=now.today;by("prayer-date").textContent=dateText.format(current);by("prayer-hijri").textContent=hijriText.format(current);
   for(let i=0;i<cells.length;i++)cells[i].time.textContent=valid(today)?clockTime(today[i]):"—";
  }
  for(let i=0;i<cells.length;i++){
@@ -104,7 +107,8 @@ opener.addEventListener("click",()=>{
  document.body.classList.toggle("prayer-sidebar",theme==="sidebar");
  panel.scrollTop=0;paint();fetchTimes();startDhikr();
  clockTimer=setInterval(()=>{if(!document.hidden)paint()},1000);
- panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+ paintPrayerPlay();
+ (prayerPlay.disabled?close:prayerPlay).focus({preventScroll:true});
 });
 close.addEventListener("click",()=>{
  if(typeof panel.close==="function")panel.close();
@@ -117,6 +121,22 @@ function finishClose(){
 }
 panel.addEventListener("close",finishClose);
 document.addEventListener("visibilitychange",()=>{if(panel.open&&!document.hidden)paint()});
+function paintPrayerPlay(){
+ const running=!audio.paused&&!audio.ended;
+ prayerPlay.disabled=mainPlay.disabled;
+ by("prayer-play-label").textContent=running?"إيقاف مؤقت":"متابعة التلاوة";
+ by("prayer-play-glyph").setAttribute("href",running?"#pause-symbol":"#play-symbol");
+ prayerPlay.title=mainPlay.title;
+}
+prayerPlay.addEventListener("click",()=>mainPlay.click());
+for(const event of ["play","playing","pause","ended","error"])audio.addEventListener(event,paintPrayerPlay);
+new MutationObserver(paintPrayerPlay).observe(mainPlay,{attributes:true,attributeFilter:["aria-label","disabled","title"]});
+settingsOpen.addEventListener("click",()=>{
+ applyTheme(theme);
+ settings.showModal();
+ modeButtons.find(b=>b.dataset.theme===theme)?.focus({preventScroll:true});
+});
+settings.addEventListener("close",()=>settingsOpen.focus({preventScroll:true}));
 for(const button of modeButtons)button.addEventListener("click",()=>applyTheme(button.dataset.theme,true));
 timeToggle.addEventListener("click",()=>{curtainExpanded=!curtainExpanded;applyTheme(theme)});
 })();

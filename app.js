@@ -329,9 +329,11 @@ audio.addEventListener("ended",async()=>{
 });
 const dayLabel=new Intl.DateTimeFormat("ar-JO",{weekday:"long"});
 function paintClock(){
- const now=new Date(),time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ const now=new Date(),hours=now.getHours(),minutes=String(now.getMinutes()).padStart(2,"0");
+ const time=String(hours).padStart(2,"0")+":"+minutes;
  const seconds=String(now.getSeconds()).padStart(2,"0");
- by("clock-hm").textContent=time;by("clock-seconds").textContent=seconds;
+ by("clock-hm").textContent=tv?(hours%12||12)+":"+minutes:time;by("clock-seconds").textContent=seconds;
+ if(tv)by("clock-period").textContent=hours<12?"ص":"م";
  by("clock-time").dateTime=time+":"+seconds;
  by("clock-day").textContent=dayLabel.format(now);
 }

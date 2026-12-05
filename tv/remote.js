@@ -50,7 +50,7 @@ document.addEventListener("keydown",e=>{
  }
  if(key===461||e.key==="Escape"||e.key==="GoBack"){
   const dlg=document.querySelector("dialog[open]");
-  if(dlg&&key===461){e.preventDefault();dlg.close();focus(by(dlg.id==="prayer-panel"?"prayer-open":"about"));return}
+  if(dlg&&key===461){e.preventDefault();dlg.close();focus(by(dlg.id==="prayer-panel"?"prayer-open":dlg.id==="tv-settings-panel"?"tv-settings":"about"));return}
   if(!dlg&&library.hidden){e.preventDefault();reader.click();return}
  }
  if(key===415&&media.paused){e.preventDefault();play.click();return}
