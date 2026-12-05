@@ -1,4 +1,4 @@
-const version="sakinah-shell-v13",files=["./","./index.html","./style.css?v=10","./app.js?v=13","./tv/","./tv/index.html","./tv/tv.css?v=2","./tv/remote.js?v=2","./olc.js?v=10","./home.js?v=10","./surahs.js?v=5","./verses.js?v=5","./fflate.min.js?v=5","./quran-uthmani.txt.gz?v=5","./icon.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
+const version="sakinah-shell-v14",files=["./","./index.html","./style.css?v=10","./app.js?v=13","./tv/","./tv/index.html","./tv/tv.css?v=3","./tv/remote.js?v=2","./olc.js?v=10","./home.js?v=10","./surahs.js?v=5","./verses.js?v=5","./fflate.min.js?v=5","./quran-uthmani.txt.gz?v=5","./icon.svg","./icon-192.png","./icon-512.png","./manifest.webmanifest"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files.map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("sakinah-")&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 const offlineName="quran-offline-tracks-v1";

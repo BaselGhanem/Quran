@@ -95,3 +95,8 @@ body.tv{--tv-gap:clamp(12px,2.2vh,26px);--tv-edge:clamp(22px,4vw,78px);--tv-ui:c
 }
 /* The rare overflow track moves on its own compositor layer; leave room for diacritics. */
 .tv #ticker-line{backface-visibility:hidden;will-change:transform;padding-block:.12em .22em}
+
+/* Reading order: Sakinah, the designer's name, then his kunya. */
+.tv .tv-brand-lockup{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:clamp(8px,1.15vw,22px);row-gap:4px;min-width:0}
+.tv .tv-brand-lockup .author-credit{margin:0;font-size:clamp(10px,1.65vh,21px);white-space:nowrap;line-height:1.25}
+.tv .credit-separator{padding-inline:.12em;color:#e9c98b}
