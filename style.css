@@ -146,3 +146,5 @@ dialog p{line-height:1.7;color:var(--muted)}
  .reading #ayah-text.actual-ayah{font-size:clamp(24px,5vw,38px);line-height:1.45}
 }
 @media(max-width:390px){.header-end{gap:5px}.header-end .icon.compact{display:none}.reader-toggle,.install{font-size:11px;padding-inline:6px}}
+
+.footer button{padding:3px 4px;border:0;background:none;color:var(--muted);font-size:10px;text-decoration:underline;text-underline-offset:3px}

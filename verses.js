@@ -1,13 +1,25 @@
 (() => {
 "use strict";
-const textURL="./quran-uthmani.txt.gz", timingURL="https://www.mp3quran.net/api/v3/ayat_timing";
+const textURL="./quran-uthmani.txt.gz?v=3", timingURL="https://www.mp3quran.net/api/v3/ayat_timing";
 const sha256="bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8";
 let edition;
+async function getWithDeadline(url){
+ const controller=new AbortController();
+ const clock=setTimeout(()=>controller.abort(),14000);
+ try{return await fetch(url,{signal:controller.signal})}finally{clearTimeout(clock)}
+}
 const timings=new Map();
 async function openText(){
- const r=await fetch(textURL);
- if(!r.ok||!r.body||typeof DecompressionStream!=="function")throw Error("Quran text cannot be opened");
- const raw=await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+ const r=await getWithDeadline(textURL);
+ if(!r.ok)throw Error("Quran text cannot be opened");
+ const wire=new Uint8Array(await r.arrayBuffer());
+ let raw=wire;
+ if(wire[0]===31&&wire[1]===139){
+  if(typeof DecompressionStream==="function"){
+   try{raw=new Uint8Array(await new Response(new Blob([wire]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())}
+   catch{raw=window.fflate.gunzipSync(wire)}
+  }else{raw=window.fflate.gunzipSync(wire)}
+ }
  // Verify the original Tanzil download before ever showing its contents.
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),x=>x.toString(16).padStart(2,"0")).join("");
  if(hash!==sha256)throw Error("Quran text checksum mismatch");
@@ -28,7 +40,7 @@ async function getTrack(n){
  if(!Number.isInteger(n)||n<1||n>114)throw Error("Invalid surah");
  if(timings.has(n))return timings.get(n);
  const request=(async()=>{
-  const [all,r]=await Promise.all([verses(),fetch(timingURL+"?surah="+n+"&read=86")]);
+  const [all,r]=await Promise.all([verses(),getWithDeadline(timingURL+"?surah="+n+"&read=86")]);
   if(!r.ok)throw Error("Timing unavailable");
   const rows=await r.json();if(!Array.isArray(rows))throw Error("Bad timing payload");
   const originals=all[n],firstVerse=all[1][1],prefixed=n!==1&&n!==9&&originals[1].startsWith(firstVerse+" ");

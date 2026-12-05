@@ -28,6 +28,7 @@ function showAyah(){
 function prepareAyah(n){
  if(ayahSurah===n&&(ayahStatus==="loading"||ayahStatus==="ready"))return;
  const token=++ayahVersion;ayahSurah=n;ayahStatus="loading";ayahRows=null;showAyah();
+ if(!window.SakinahVerses){ayahStatus="error";showAyah();return}
  window.SakinahVerses.getTrack(n).then(rows=>{if(token!==ayahVersion||n!==current)return;ayahRows=rows;ayahStatus="ready";showAyah()})
  .catch(()=>{if(token!==ayahVersion||n!==current)return;ayahStatus="error";showAyah()});
 }
@@ -87,13 +88,13 @@ async function play(n=current){
  try{await audio.play()}catch(e){if(n!==current||e.name==="AbortError")return;failed=true;status("تعذر التشغيل. تأكد من اتصال الإنترنت وجرّب مرة ثانية.");paint()}
 }
 const juz=by("juz");
-for(const [i,ref] of window.JUZ_STARTS.entries()){
+for(const [i,ref] of (window.JUZ_STARTS||[]).entries()){
  const option=document.createElement("option");option.value=i+1;
  option.textContent="الجزء "+ar.format(i+1)+" · "+names[ref[0]-1];juz.append(option);
 }
 function clearPart(){partToken++;partPending=false;juz.value="";paint()}
 async function choosePart(){
- const id=Number(juz.value),ref=window.JUZ_STARTS[id-1],token=++partToken;
+ const id=Number(juz.value),ref=(window.JUZ_STARTS||[])[id-1],token=++partToken;
  if(!ref){partPending=false;paint();return}
  const [n,ayah]=ref;
  audio.pause();setTrack(n);partPending=true;paint();status("جار تحديد بداية الجزء…");
@@ -141,10 +142,11 @@ reader.addEventListener("click",()=>{
 });
 by("fullscreen").hidden=!document.fullscreenEnabled;
 by("fullscreen").onclick=()=>{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen()?.catch(()=>status("ملء الشاشة غير متاح في هذا المتصفح."))};
+by("about").onclick=()=>by("about-panel").showModal();
 function installed(){by("install").hidden=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e});addEventListener("appinstalled",()=>{by("install").hidden=true;installPrompt=null});
 by("install").onclick=async()=>{if(installPrompt){const p=installPrompt;installPrompt=null;try{await p.prompt();return}catch{}}const help=by("install-help");if(help.showModal)help.showModal();else alert("من قائمة Chrome اختر إضافة إلى الشاشة الرئيسية.")};installed();
 if("mediaSession" in navigator)for(const [event,fn] of [["play",()=>void play()],["pause",()=>audio.pause()],["previoustrack",()=>void play(current-1)],["nexttrack",()=>void play(current+1)]]){try{navigator.mediaSession.setActionHandler(event,fn)}catch{}}
-if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
 renderList();paint();updateTime();
 })();

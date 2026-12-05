@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#0b2421">
 <meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
 <title>سَكِينَة | تلاوات ناصر القطامي</title>
-<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css">
-<script src="./surahs.js" defer></script><script src="./verses.js" defer></script><script src="./app.js" defer></script>
+<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=3">
+<script src="./surahs.js?v=3" defer></script><script src="./fflate.min.js?v=3" defer></script><script src="./verses.js?v=3" defer></script><script src="./app.js?v=3" defer></script>
 </head>
 <body>
 <svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -52,7 +52,8 @@
   <div class="surah-list" id="surah-list" aria-label="قائمة السور"></div>
  </section>
 </main>
-<footer class="footer"><a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">النص العثماني: Tanzil</a><a href="https://www.mp3quran.net/ar/qtm" target="_blank" rel="noopener noreferrer">مصدر الصوت: MP3Quran</a></footer>
+<footer class="footer"><button id="about" type="button">حول التطبيق</button></footer>
+<dialog id="about-panel"><h2>حول سكينة</h2><p>مصحف صوتي بتلاوة الشيخ ناصر القطامي، برواية حفص عن عاصم.</p><p><a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">النص القرآني العثماني من مشروع Tanzil</a><br><a href="https://www.mp3quran.net/ar/qtm" target="_blank" rel="noopener noreferrer">التلاوة والمزامنة من MP3Quran</a></p><form method="dialog"><button class="install">إغلاق</button></form></dialog>
 <dialog id="install-help"><h2>تثبيت سكينة</h2><p>في Chrome، افتح قائمة ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><form method="dialog"><button class="install">تمام</button></form></dialog><audio id="audio" preload="none"></audio>
 <noscript><p class="noscript">فعّل JavaScript للاستماع من المشغّل، أو افتح <a href="https://www.mp3quran.net/ar/qtm">صفحة القارئ</a>.</p></noscript>
 </body>
