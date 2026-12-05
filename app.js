@@ -21,7 +21,6 @@ function showAyah(){
  const t=by("ayah-text");verseValue=value;verseIsActual=!!row;tickerRow=row;versePage=0;t.classList.toggle("actual-ayah",!!row);paginateVerse();
  if(row&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
    t.animate?.([{opacity:.65,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"ease-out"});
-   box.animate?.([{boxShadow:"inset 0 0 14px #e1bf8212"},{boxShadow:"inset 0 0 30px #e1bf8226"}],{duration:330,easing:"ease-out"});
  }
 }
 function tickerTick(){
@@ -128,8 +127,8 @@ function paint(){
  by("play").disabled=partPending;
  const running=!audio.paused&&!audio.ended;
  by("surah-title").textContent=names[current-1];
- by("play-label").textContent=running?"إيقاف مؤقت":resume>0?"متابعة":"تشغيل";
- by("play").setAttribute("aria-label",`${running?"إيقاف مؤقت لسورة":"تشغيل سورة"} ${names[current-1]}`);
+ const action=running?"إيقاف مؤقت لسورة":resume>0?"متابعة سورة":"تشغيل سورة";
+ by("play").setAttribute("aria-label",`${action} ${names[current-1]}`);by("play").title=`${action} ${names[current-1]}`;
  by("play-glyph").setAttribute("href",running?"#pause-symbol":"#play-symbol");
  by("prev").disabled=current===1;by("next").disabled=current===names.length;paintSelection();
 }
@@ -259,8 +258,9 @@ audio.addEventListener("ended",async()=>{
 const dayLabel=new Intl.DateTimeFormat("ar-JO",{weekday:"long"});
 function paintClock(){
  const now=new Date(),time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
- by("clock-time").textContent=time;
- by("clock-time").dateTime=time;
+ const seconds=String(now.getSeconds()).padStart(2,"0");
+ by("clock-hm").textContent=time;by("clock-seconds").textContent=seconds;
+ by("clock-time").dateTime=time+":"+seconds;
  by("clock-day").textContent=dayLabel.format(now);
 }
 paintClock();setInterval(paintClock,1000);
