@@ -7,11 +7,11 @@
 <meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
 <title>سَكِينَة | التلفزيون</title>
 <link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=10"><link rel="stylesheet" href="./tv/tv.css?v=4">
-<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=15" defer></script><script src="./tv/remote.js?v=5" defer></script>
-<link rel="stylesheet" href="./tv/prayer.css?v=3">
-<script src="./tv/prayer.js?v=3" defer></script>
+<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./tv/clock.js?v=1" defer></script><script src="./app.js?v=16" defer></script><script src="./tv/remote.js?v=5" defer></script>
+<link rel="stylesheet" href="./tv/prayer.css?v=4">
+<script src="./tv/prayer.js?v=5" defer></script>
 <link rel="stylesheet" href="./tv/opening.css?v=1">
-<script src="./tv/opening.js?v=1" defer></script>
+<script src="./tv/opening.js?v=2" defer></script>
 </head>
 <body class="tv">
 <div id="tv-opening" class="tv-opening" aria-hidden="true">
@@ -87,9 +87,13 @@
 <footer class="footer"><div class="tv-hint" aria-label="أسهم للتنقل، موافق للاختيار"><span dir="ltr" aria-hidden="true">← ↑ ↓ →</span> للتنقل <span dir="ltr" aria-hidden="true">OK</span> للاختيار</div><div class="footer-actions"><button id="tv-settings" type="button" aria-haspopup="dialog" aria-controls="tv-settings-panel">الإعدادات</button><button id="about" type="button">حول التطبيق</button><button id="refresh" class="refresh" type="button" aria-label="تحديث التطبيق من الإنترنت" title="تحديث التطبيق"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-12v6h-6"/></svg></button></div></footer>
 <dialog id="prayer-panel" data-prayer-theme="mihrab" aria-labelledby="prayer-title">
  <div class="prayer-surface">
-  <div class="prayer-ornament" aria-hidden="true"><span>ع</span><span>س</span><span>م</span><span>ن</span><span>هـ</span></div>
+  <div class="prayer-ornament" aria-hidden="true"></div>
+  <div class="prayer-ambient" aria-hidden="true">
+   <span>سُبْحَانَ اللَّه</span><span>الْحَمْدُ لِلَّه</span><span>اللَّهُ أَكْبَر</span><span>لَا إِلَٰهَ إِلَّا اللَّه</span>
+  </div>
   <header class="prayer-top">
    <div><p class="prayer-place"><span></span> عمّان، الأردن</p><h2 id="prayer-title">مواقيت الصلاة</h2><p id="prayer-date"></p><p id="prayer-hijri"></p></div>
+   <time id="prayer-clock" class="prayer-clock" dir="ltr" aria-label="الوقت الحالي"><b id="prayer-clock-hm">–:––</b><small id="prayer-clock-seconds">00</small><span id="prayer-clock-period"></span></time>
    <div class="prayer-head-actions"><button id="prayer-play" class="prayer-button prayer-player-button" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use id="prayer-play-glyph" href="#play-symbol"/></svg><span id="prayer-play-label">متابعة التلاوة</span></button><button id="prayer-close" class="prayer-button" type="button">رجوع</button></div>
   </header>
   <section class="prayer-hero" aria-label="الصلاة القادمة">

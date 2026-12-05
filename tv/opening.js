@@ -23,6 +23,6 @@ document.addEventListener("keydown",skip,true);
 requestAnimationFrame(()=>{
  if(leaving)return;
  intro.classList.add("is-playing");
- timer=setTimeout(finish,reduced?1250:2220);
+ timer=setTimeout(finish,reduced?2250:3220);
 });
 })();

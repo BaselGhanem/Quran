@@ -327,17 +327,21 @@ audio.addEventListener("ended",async()=>{
  }
  if(current===finished&&audio.ended)void play(next);
 });
-const dayLabel=new Intl.DateTimeFormat("ar-JO",{weekday:"long"});
+const dayLabel=new Intl.DateTimeFormat("ar-JO",tv?{weekday:"long",timeZone:"UTC"}:{weekday:"long"});
 function paintClock(){
- const now=new Date(),hours=now.getHours(),minutes=String(now.getMinutes()).padStart(2,"0");
+ const now=tv?window.SakinahTVClock?.jordanNow():new Date();
+ if(!now)return;
+ const hours=tv?now.getUTCHours():now.getHours();
+ const minutes=String(tv?now.getUTCMinutes():now.getMinutes()).padStart(2,"0");
  const time=String(hours).padStart(2,"0")+":"+minutes;
- const seconds=String(now.getSeconds()).padStart(2,"0");
+ const seconds=String(tv?now.getUTCSeconds():now.getSeconds()).padStart(2,"0");
  by("clock-hm").textContent=tv?(hours%12||12)+":"+minutes:time;by("clock-seconds").textContent=seconds;
  if(tv)by("clock-period").textContent=hours<12?"ص":"م";
  by("clock-time").dateTime=time+":"+seconds;
  by("clock-day").textContent=dayLabel.format(now);
 }
 paintClock();setInterval(paintClock,1000);
+if(tv)addEventListener("sakinah:tv-clock-sync",paintClock);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)paintClock()});
 
 const volumeKey="sakinah:volume";

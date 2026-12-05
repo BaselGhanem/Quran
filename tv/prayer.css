@@ -107,3 +107,28 @@ body.tv.prayer-sidebar .console .library{display:none!important}
 .tv .prayer-peek strong,.tv .prayer-peek small{display:block;line-height:1.25}
 .tv .prayer-peek strong{font:800 clamp(12px,2.5vh,30px)/1.1 Cairo,Almarai,Arial,sans-serif}
 .tv .prayer-peek small{font:700 clamp(9px,1.75vh,20px)/1.3 Almarai,Arial,sans-serif;color:#e3e9d7;margin-top:.2em}
+/* Live clock and slow calligraphic dhikr drifting beside, never over, the data. */
+.prayer-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start}
+.prayer-head-actions{justify-self:end;justify-content:flex-end}
+.prayer-clock{display:inline-flex;justify-content:center;align-items:baseline;gap:.14em;white-space:nowrap;min-width:4.6em;padding:.15em .32em;border:1px solid #eed39856;border-radius:.55em;background:#112b22b0;color:#fff2ce;font-family:Cairo,Almarai,Arial,sans-serif;font-size:clamp(18px,4.55vh,56px);font-variant-numeric:tabular-nums;line-height:1.28}
+.prayer-clock b{font-weight:800}
+.prayer-clock small,.prayer-clock span{font-size:.54em;color:#ecd093;font-weight:700}
+.prayer-clock small::before{content:":";opacity:.66}
+.prayer-clock span{padding-left:.1em}
+.prayer-ambient{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit;color:#e8ca90}
+.prayer-ambient span{position:absolute;direction:rtl;white-space:nowrap;font:400 clamp(26px,7vh,101px)/1.5 Amiri,Georgia,serif;opacity:.15;animation:prayer-ambient-drift var(--cycle) ease-in-out infinite alternate;animation-delay:var(--delay)}
+.prayer-ambient span:nth-child(1){left:5%;top:24%;--cycle:21s;--delay:-5s;--turn:-8deg}
+.prayer-ambient span:nth-child(2){right:5%;top:28%;--cycle:27s;--delay:-15s;--turn:8deg}
+.prayer-ambient span:nth-child(3){left:12%;top:56%;--cycle:24s;--delay:-9s;--turn:6deg}
+.prayer-ambient span:nth-child(4){right:9%;top:59%;--cycle:30s;--delay:-19s;--turn:-6deg}
+@keyframes prayer-ambient-drift{from{opacity:.11;transform:translate3d(-5px,-6px,0) rotate(var(--turn))}to{opacity:.23;transform:translate3d(13px,8px,0) rotate(var(--turn))}}
+[data-prayer-theme=sidebar] .prayer-clock,[data-prayer-theme=curtain] .prayer-clock{font-size:clamp(14px,2.85vh,35px)}
+[data-prayer-theme=sidebar] .prayer-head-actions{max-width:none}
+[data-prayer-theme=sidebar] .prayer-ambient span,[data-prayer-theme=curtain] .prayer-ambient span{font-size:clamp(20px,4.8vh,52px)}
+[data-prayer-theme=sidebar] .prayer-ambient span:nth-child(2),[data-prayer-theme=curtain] .prayer-ambient span:nth-child(2){top:29%}
+[data-prayer-theme=sidebar] .prayer-ambient span:nth-child(4),[data-prayer-theme=curtain] .prayer-ambient span:nth-child(4){top:58%}
+@media(max-width:1150px){
+ [data-prayer-theme=sidebar] .prayer-top{grid-template-columns:minmax(0,1fr) auto}
+ [data-prayer-theme=sidebar] .prayer-head-actions{grid-column:1/-1;grid-row:2;justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){.prayer-ambient span{animation:none;transform:rotate(var(--turn))}}

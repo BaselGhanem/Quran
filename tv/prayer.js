@@ -12,9 +12,8 @@ const labels=["الفجر","الشروق","الظهر","العصر","المغر�
 const prayerIndices=[0,2,3,4,5]; // Sunrise is shown in the schedule, not counted as a prayer.
 const invocations=["سبحان الله وبحمده","سبحان الله العظيم","الحمد لله","لا إله إلا الله","الله أكبر","لا حول ولا قوة إلا بالله","أستغفر الله"];
 const digits=new Intl.NumberFormat("ar-JO-u-nu-arab",{useGrouping:false});
-const clock=new Intl.DateTimeFormat("en-GB-u-nu-latn",{timeZone:"Asia/Amman",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
-const dateText=new Intl.DateTimeFormat("ar-JO",{timeZone:"Asia/Amman",weekday:"long",day:"numeric",month:"long",year:"numeric"});
-const hijriText=new Intl.DateTimeFormat("ar-JO-u-ca-islamic-umalqura",{timeZone:"Asia/Amman",day:"numeric",month:"long",year:"numeric"});
+const dateText=new Intl.DateTimeFormat("ar-JO",{timeZone:"UTC",weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const hijriText=new Intl.DateTimeFormat("ar-JO-u-ca-islamic-umalqura",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"});
 const storage=()=>{
  try{return localStorage.getItem(themeKey)}catch{return null}
 };
@@ -29,9 +28,8 @@ const cells=labels.map((label,i)=>{
 const valid=values=>Array.isArray(values)&&values.length===6&&values.every((m,i)=>Number.isInteger(m)&&m>=0&&m<1440&&(!i||m>values[i-1]));
 const id=(y,m,d)=>[y,m,d].map((n,i)=>String(n).padStart(i?2:4,"0")).join("-");
 function wallClock(now){
- const parts={};
- for(const p of clock.formatToParts(now)){if(p.type!=="literal")parts[p.type]=Number(p.value)}
- const {year,month,day,hour,minute,second}=parts;
+ const year=now.getUTCFullYear(),month=now.getUTCMonth()+1,day=now.getUTCDate();
+ const hour=now.getUTCHours(),minute=now.getUTCMinutes(),second=now.getUTCSeconds();
  const tomorrow=new Date(Date.UTC(year,month-1,day+1));
  return {today:id(year,month,day),tomorrow:id(tomorrow.getUTCFullYear(),tomorrow.getUTCMonth()+1,tomorrow.getUTCDate()),seconds:hour*3600+minute*60+second};
 }
@@ -64,9 +62,16 @@ function renderPeek(next){
  by("prayer-peek-name").textContent=name;
  by("prayer-peek-left").textContent=left;
 }
-function paintPeek(){if(document.body.classList.contains("reading"))renderPeek(nextEvent(wallClock(new Date())))}
+function paintPeek(){const now=window.SakinahTVClock?.jordanNow();if(now&&document.body.classList.contains("reading"))renderPeek(nextEvent(wallClock(now)))}
 function paint(){
- const current=new Date(), now=wallClock(current), today=data?.[now.today], next=nextEvent(now);
+ const current=window.SakinahTVClock?.jordanNow();
+ if(!current){status.textContent="بانتظار مزامنة الساعة من الإنترنت…";return}
+ const now=wallClock(current), today=data?.[now.today], next=nextEvent(now);
+ const hour=Math.floor(now.seconds/3600),minute=String(Math.floor(now.seconds/60)%60).padStart(2,"0"),second=String(now.seconds%60).padStart(2,"0");
+ by("prayer-clock-hm").textContent=(hour%12||12)+":"+minute;
+ by("prayer-clock-seconds").textContent=second;
+ by("prayer-clock-period").textContent=hour<12?"ص":"م";
+ by("prayer-clock").dateTime=String(hour).padStart(2,"0")+":"+minute+":"+second;
  renderPeek(next);
  if(now.today!==shownDay||valid(today)&&cells[0].time.textContent==="—"){
   shownDay=now.today;by("prayer-date").textContent=dateText.format(current);by("prayer-hijri").textContent=hijriText.format(current);
@@ -137,6 +142,7 @@ function tick(){
  if(panel.open)paint();else paintPeek();
 }
 document.addEventListener("visibilitychange",tick);
+addEventListener("sakinah:tv-clock-sync",tick);
 new MutationObserver(paintPeek).observe(document.body,{attributes:true,attributeFilter:["class"]});
 setInterval(tick,1000);
 fetchTimes();
