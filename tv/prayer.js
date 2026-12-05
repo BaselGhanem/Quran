@@ -19,7 +19,7 @@ const storage=()=>{
  try{return localStorage.getItem(themeKey)}catch{return null}
 };
 let theme=themes.includes(storage())?storage():"mihrab";
-let data=null,loading=null,failed=false,shownDay=null,clockTimer=0,dhikrTimer=0,dhikrIndex=0,curtainExpanded=false;
+let data=null,loading=null,failed=false,shownDay=null,dhikrTimer=0,dhikrIndex=0,curtainExpanded=false,peekValue="";
 const cells=labels.map((label,i)=>{
  const tile=document.createElement("div"),name=document.createElement("dt"),time=document.createElement("dd");
  tile.className=i===1?"prayer-time sunrise":"prayer-time";
@@ -53,8 +53,21 @@ function nextEvent(now){
  if(valid(tomorrow))return {index:0,minutes:tomorrow[0],diff:86400+tomorrow[0]*60-now.seconds,day:"tomorrow"};
  return null;
 }
+function nextName(next){return labels[next.index]+(next.day==="tomorrow"?" غدًا":"")}
+function renderPeek(next){
+ const card=by("prayer-peek");
+ const name=next?nextName(next):"",left=next?remaining(next.diff):"";
+ const key=name+"|"+left;
+ if(key===peekValue)return;
+ peekValue=key;
+ card.hidden=!next;
+ by("prayer-peek-name").textContent=name;
+ by("prayer-peek-left").textContent=left;
+}
+function paintPeek(){if(document.body.classList.contains("reading"))renderPeek(nextEvent(wallClock(new Date())))}
 function paint(){
  const current=new Date(), now=wallClock(current), today=data?.[now.today], next=nextEvent(now);
+ renderPeek(next);
  if(now.today!==shownDay||valid(today)&&cells[0].time.textContent==="—"){
   shownDay=now.today;by("prayer-date").textContent=dateText.format(current);by("prayer-hijri").textContent=hijriText.format(current);
   for(let i=0;i<cells.length;i++)cells[i].time.textContent=valid(today)?clockTime(today[i]):"—";
@@ -63,7 +76,7 @@ function paint(){
   if(next?.day==="today"&&next.index===i)cells[i].tile.setAttribute("aria-current","true");
   else cells[i].tile.removeAttribute("aria-current");
  }
- by("prayer-next").textContent=next?(labels[next.index]+(next.day==="tomorrow"?" غدًا":"")):"—";
+ by("prayer-next").textContent=next?nextName(next):"—";
  by("prayer-next-time").textContent=next?clockTime(next.minutes):"";
  by("prayer-remaining").textContent=next?remaining(next.diff):"—";
  status.textContent=next?"":failed?"تعذّر تحميل المواقيت. جرّب فتحها مجددًا.":!data?"جارٍ تحميل مواقيت عمّان…":!valid(today)?"الجدول الرسمي المتاح لا يشمل هذا اليوم.":"موعد فجر الغد غير متاح في الجدول الرسمي.";
@@ -77,7 +90,7 @@ function fetchTimes(){
  }).then(j=>{
   if(j.timezone!=="Asia/Amman"||!j.rows||!Object.keys(j.rows).length)throw new Error("Calendar format");
   data=j.rows;
- }).catch(()=>{failed=true}).finally(()=>{loading=null;if(panel.open)paint()});
+ }).catch(()=>{failed=true}).finally(()=>{loading=null;if(panel.open)paint();else paintPeek()});
 }
 function applyTheme(value,save=false){
  if(!themes.includes(value))return;
@@ -106,7 +119,6 @@ opener.addEventListener("click",()=>{
  else panel.setAttribute("open","");
  document.body.classList.toggle("prayer-sidebar",theme==="sidebar");
  panel.scrollTop=0;paint();fetchTimes();startDhikr();
- clockTimer=setInterval(()=>{if(!document.hidden)paint()},1000);
  paintPrayerPlay();
  (prayerPlay.disabled?close:prayerPlay).focus({preventScroll:true});
 });
@@ -116,11 +128,18 @@ close.addEventListener("click",()=>{
 });
 function finishClose(){
  document.body.classList.remove("prayer-sidebar");
- clearInterval(clockTimer);clearInterval(dhikrTimer);
+ clearInterval(dhikrTimer);
  opener.focus({preventScroll:true});
 }
 panel.addEventListener("close",finishClose);
-document.addEventListener("visibilitychange",()=>{if(panel.open&&!document.hidden)paint()});
+function tick(){
+ if(document.hidden)return;
+ if(panel.open)paint();else paintPeek();
+}
+document.addEventListener("visibilitychange",tick);
+new MutationObserver(paintPeek).observe(document.body,{attributes:true,attributeFilter:["class"]});
+setInterval(tick,1000);
+fetchTimes();
 function paintPrayerPlay(){
  const running=!audio.paused&&!audio.ended;
  prayerPlay.disabled=mainPlay.disabled;

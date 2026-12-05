@@ -8,8 +8,8 @@
 <title>سَكِينَة | التلفزيون</title>
 <link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=10"><link rel="stylesheet" href="./tv/tv.css?v=4">
 <script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=15" defer></script><script src="./tv/remote.js?v=4" defer></script>
-<link rel="stylesheet" href="./tv/prayer.css?v=2">
-<script src="./tv/prayer.js?v=2" defer></script>
+<link rel="stylesheet" href="./tv/prayer.css?v=3">
+<script src="./tv/prayer.js?v=3" defer></script>
 </head>
 <body class="tv">
 <div class="splash" id="splash" aria-hidden="true">
@@ -38,6 +38,9 @@
 </header>
 <main class="console">
  <section class="player" aria-labelledby="surah-heading">
+  <aside id="prayer-peek" class="prayer-peek" aria-label="الصلاة القادمة" hidden>
+   <span class="prayer-peek-mark" aria-hidden="true">✧</span><div><strong id="prayer-peek-name"></strong><small id="prayer-peek-left"></small></div>
+  </aside>
   <svg class="arch" viewBox="0 0 570 375" preserveAspectRatio="none" aria-hidden="true">
    <path d="M16 371V139q0-31 29-55l87-58q32-21 79-18l74 3 74-3q47-3 79 18l87 58q29 24 29 55v232" fill="none" stroke="currentColor"/>
    <path d="M26 371V144q0-30 27-51l84-56q28-19 75-17l73 4 73-4q47-2 75 17l84 56q27 21 27 51v227" fill="none" stroke="currentColor" opacity=".5"/>
