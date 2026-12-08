@@ -478,3 +478,32 @@ body.reading:not(.tv) .player-content{padding-right:var(--volume-space)}
 @media(max-width:380px){
  body:not(.tv) .masthead #clock-day{display:none}
 }
+
+/* Mishkat: the gold arch fills with the active surah's playback progress. */
+.mishkat-progress{visibility:hidden;stroke:#e9c77e;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;filter:drop-shadow(0 0 3px #dfbd7a88)}
+.reading .mishkat-progress{visibility:visible}
+@media(prefers-reduced-motion:no-preference){.mishkat-progress{transition:stroke-dashoffset .3s linear}}
+/* Car-friendly auxiliary text matches the signature size. */
+@media(min-width:565px) and (orientation:landscape){
+ body:not(.tv){--car-label:clamp(11px,1.5vw,17px)}
+ body:not(.tv) .volume.volume-rail output,
+ body:not(.tv) .home-eta,
+ body:not(.tv) #clock-day,
+ body:not(.tv) .offline-save,
+ body:not(.tv) #ayah-ref,
+ body:not(.tv) .footer button{font-size:var(--car-label);font-weight:700}
+ body:not(.tv) .home-eta{min-height:28px}
+ body:not(.tv) .home-eta .ico,
+ body:not(.tv) .refresh .ico{width:calc(var(--car-label) + 3px);height:calc(var(--car-label) + 3px)}
+ body:not(.tv) .footer .refresh{min-width:36px;min-height:30px}
+ body:not(.tv) .footer{min-height:30px}
+ body:not(.tv) .offline-save{min-height:28px}
+ body:not(.tv) .masthead{grid-template-columns:max-content minmax(0,1fr) max-content;gap:5px}
+ body:not(.tv) .clock-zone{gap:4px}
+}
+@media(min-width:565px) and (max-width:650px) and (orientation:landscape){
+ body:not(.tv) .masthead{grid-template-columns:max-content minmax(0,1fr);grid-template-rows:auto auto;row-gap:3px;padding-block:3px}
+ body:not(.tv) .clock-zone{grid-column:2;grid-row:1;justify-self:end}
+ body:not(.tv) .header-end{grid-column:1/-1;grid-row:2}
+ body:not(.tv) .header-end .icon,body:not(.tv) .header-end .reader-toggle,body:not(.tv) .header-end .install{height:28px;min-height:28px}
+}

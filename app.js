@@ -14,7 +14,7 @@ let versePage=0,versePages=[],verseValue="",verseIsActual=false,tvMarquee=false;
 let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,ayahRows=null,ayahSurah=0,ayahStatus="idle",ayahVersion=0,printedVerse=null;
 function showAyah(){
  const row=ayahStatus==="ready"?window.SakinahVerses.atTime(ayahRows,audio.currentTime*1000):null;
- const label=row?(row.ayah?"الآية "+ar.format(row.ayah):"البسملة"):"الآية مع التلاوة";
+ const label=row?(row.ayah?"الآية "+ar.format(row.ayah):"البسملة"):"";
  const value=row?row.text:ayahStatus==="loading"?"جار تحميل المزامنة…":ayahStatus==="error"?"المزامنة غير متاحة الآن":ayahStatus==="ready"?" ":tv?"اختر سورة وابدأ التلاوة":"تظهر عند التشغيل";
  const key=label+"|"+value;if(printedVerse===key)return;printedVerse=key;
  by("ayah-ref").textContent=label;
@@ -205,6 +205,8 @@ function paint(){
 }
 function updateTime(){
  const loaded=Number.isFinite(audio.duration)&&audio.duration>0;
+ const illuminated=loaded?Math.max(0,Math.min(100,audio.currentTime/audio.duration*100)):0;
+ document.querySelector(".mishkat-progress")?.style.setProperty("stroke-dashoffset",String(100-illuminated));
  seek.disabled=!loaded;seek.value=loaded?Math.round(audio.currentTime/audio.duration*1000):0;
  by("elapsed").textContent=time(loaded?audio.currentTime:resume);by("duration").textContent=time(audio.duration);showAyah();
 }
