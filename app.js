@@ -299,6 +299,16 @@ function toggle(n=current){
  void play(n);
  requestFullScreen(false);
 }
+function restartSurah(){
+ // Cancel a late part timestamp and a saved resume before replaying the same track.
+ clearPart();resume=0;
+ if(audio.getAttribute("src")){
+  try{audio.currentTime=0}catch{audio.load()}
+ }
+ persist(true);updateTime();startTicker();
+ void play(current);
+}
+by("restart")?.addEventListener("click",restartSurah);
 by("play").onclick=()=>toggle();
 by("prev").onclick=()=>{clearPart();void play(current-1)};
 by("next").onclick=()=>{clearPart();void play(current+1)};

@@ -415,3 +415,10 @@ body:before{opacity:.22}
  .header-end .reader-toggle,.header-end .install{padding-inline:5px;font-size:10px}
  .header-end .icon.compact{width:37px;height:38px}
 }
+
+/* Secondary playback actions fit below the timeline on phone, car, and TV. */
+.minor-play-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.restart-surah{display:inline-flex;align-items:center;justify-content:center;gap:.32em;flex:none;white-space:nowrap}
+.restart-surah .ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tv .minor-play-actions{gap:clamp(6px,1vw,14px)}
+.tv .restart-surah{min-height:clamp(27px,3.9vh,45px)}

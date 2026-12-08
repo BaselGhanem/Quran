@@ -5,8 +5,8 @@
 <meta name="theme-color" content="#0c1815">
 <meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
 <title>سَكِينَة | تلاوات ناصر القطامي</title>
-<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=10">
-<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=16" defer></script><script src="./olc.js?v=10" defer></script><script src="./home.js?v=10" defer></script>
+<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css?v=11">
+<script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./app.js?v=17" defer></script><script src="./olc.js?v=10" defer></script><script src="./home.js?v=10" defer></script>
 <script>
 if (/Web[O0]S|LG Browser|NetCast/i.test(navigator.userAgent) && !new URLSearchParams(location.search).has("classic")) location.replace(new URL("./tv/",location.href).href);
 </script>
@@ -56,7 +56,7 @@ if (/Web[O0]S|LG Browser|NetCast/i.test(navigator.userAgent) && !new URLSearchPa
     <button id="volume-up" class="icon" type="button" aria-label="رفع الصوت" title="رفع الصوت"><svg class="ico" aria-hidden="true"><use href="#plus-symbol"/></svg></button>
    </div></div>
    <div class="progress"><label class="sr-only" for="seek">موضع التشغيل</label><input id="seek" type="range" min="0" max="1000" value="0" disabled><div class="times" dir="ltr"><span id="elapsed">0:00</span><span id="duration">–:––</span></div></div>
-   <div class="play-foot"><button id="offline-save" class="offline-save" type="button" title="حفظ السورة للاستماع بدون نت">حفظ السورة</button><p id="status" role="status"></p></div>
+   <div class="play-foot"><div class="minor-play-actions"><button id="restart" class="offline-save restart-surah" type="button" title="تشغيل السورة من البداية"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a8 8 0 1 1 1.7 6m-1.7-6V5m0 6h6"/></svg><span>من البداية</span></button><button id="offline-save" class="offline-save" type="button" title="حفظ السورة للاستماع بدون نت">حفظ السورة</button></div><p id="status" role="status"></p></div>
   </div>
  </section>
  <section class="library" id="surah-library" aria-labelledby="all-title">
