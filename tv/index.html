@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0c1815">
 <meta name="description" content="استمع إلى المصحف الكامل بصوت الشيخ ناصر القطامي، بلمسة واحدة.">
 <title>سَكِينَة | التلفزيون</title>
-<link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=11"><link rel="stylesheet" href="./tv/tv.css?v=4">
+<link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css?v=12"><link rel="stylesheet" href="./tv/tv.css?v=4">
 <script src="./surahs.js?v=5" defer></script><script src="./fflate.min.js?v=5" defer></script><script src="./verses.js?v=5" defer></script><script src="./tv/clock.js?v=1" defer></script><script src="./app.js?v=17" defer></script><script src="./tv/remote.js?v=6" defer></script>
 <link rel="stylesheet" href="./tv/prayer.css?v=4">
 <script src="./tv/prayer.js?v=5" defer></script>
@@ -57,6 +57,18 @@
    <path d="M16 371V139q0-31 29-55l87-58q32-21 79-18l74 3 74-3q47-3 79 18l87 58q29 24 29 55v232" fill="none" stroke="currentColor"/>
    <path d="M26 371V144q0-30 27-51l84-56q28-19 75-17l73 4 73-4q47-2 75 17l84 56q27 21 27 51v227" fill="none" stroke="currentColor" opacity=".5"/>
   </svg>
+  <div class="reading-ornament" aria-hidden="true">
+   <svg viewBox="0 0 120 120" class="ornament-mark ornament-left" focusable="false">
+    <path d="M60 5 72 31 99 21 89 48 115 60 89 72 99 99 72 89 60 115 48 89 21 99 31 72 5 60 31 48 21 21 48 31Z"/>
+    <path d="M60 20 69 39 88 32 81 51 100 60 81 69 88 88 69 81 60 100 51 81 32 88 39 69 20 60 39 51 32 32 51 39Z"/>
+    <path d="M60 43 64 56 77 60 64 64 60 77 56 64 43 60 56 56Z"/>
+   </svg>
+   <svg viewBox="0 0 120 120" class="ornament-mark ornament-right" focusable="false">
+    <path d="M60 5 72 31 99 21 89 48 115 60 89 72 99 99 72 89 60 115 48 89 21 99 31 72 5 60 31 48 21 21 48 31Z"/>
+    <path d="M60 20 69 39 88 32 81 51 100 60 81 69 88 88 69 81 60 100 51 81 32 88 39 69 20 60 39 51 32 32 51 39Z"/>
+    <path d="M60 43 64 56 77 60 64 64 60 77 56 64 43 60 56 56Z"/>
+   </svg>
+  </div>
   <div class="player-content">
    <div class="track"><h1 id="surah-heading"><span>سورة</span> <span id="surah-title">الفاتحة</span></h1></div>
    <div class="verse-theater" id="verse-theater"><div class="ayah-box" id="ayah-box"><div class="ayah-bar"><div id="ayah-ref">الآية مع التلاوة</div><div class="verse-pages" id="verse-pages" hidden><button id="verse-back" type="button" aria-label="السطر السابق من الآية">‹</button><span id="verse-page-label"></span><button id="verse-forward" type="button" aria-label="السطر التالي من الآية">›</button></div></div><p id="ayah-text" lang="ar">تظهر عند التشغيل</p><div class="ticker-window" id="ticker-window" hidden><p id="ticker-line" lang="ar" dir="rtl"></p></div></div></div>
@@ -64,15 +76,16 @@
     <button id="prev" class="icon" aria-label="السورة السابقة"><svg class="ico"><use href="#prev-symbol"/></svg></button>
     <button id="play" class="play" aria-label="تشغيل سورة الفاتحة"><svg class="ico" aria-hidden="true"><use id="play-glyph" href="#play-symbol"/></svg></button>
     <button id="next" class="icon" aria-label="السورة التالية"><svg class="ico"><use href="#next-symbol"/></svg></button>
-   </div>
-   <div class="volume" role="group" aria-label="مستوى الصوت">
-    <button id="volume-down" class="icon" type="button" aria-label="خفض الصوت" title="خفض الصوت"><svg class="ico" aria-hidden="true"><use href="#minus-symbol"/></svg></button>
-    <output id="volume-level" dir="ltr" aria-live="polite" aria-label="مستوى الصوت الحالي">100%</output>
-    <button id="volume-up" class="icon" type="button" aria-label="رفع الصوت" title="رفع الصوت"><svg class="ico" aria-hidden="true"><use href="#plus-symbol"/></svg></button>
+    <button id="restart" class="icon restart-surah" type="button" aria-label="تشغيل السورة من البداية" title="تشغيل السورة من البداية"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a8 8 0 1 1 1.7 6m-1.7-6V5m0 6h6"/></svg></button>
    </div></div>
    <div class="progress"><label class="sr-only" for="seek">موضع التشغيل</label><input id="seek" type="range" min="0" max="1000" value="0" disabled><div class="times" dir="ltr"><span id="elapsed">0:00</span><span id="duration">–:––</span></div></div>
-   <div class="play-foot"><div class="minor-play-actions"><button id="restart" class="offline-save restart-surah" type="button" title="تشغيل السورة من البداية"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a8 8 0 1 1 1.7 6m-1.7-6V5m0 6h6"/></svg><span>من البداية</span></button><button id="offline-save" class="offline-save" type="button" title="حفظ السورة للاستماع بدون نت">حفظ السورة</button></div><p id="status" role="status"></p></div>
+   <div class="play-foot"><div class="minor-play-actions"><button id="offline-save" class="offline-save" type="button" title="حفظ السورة للاستماع بدون نت">حفظ السورة</button></div><p id="status" role="status"></p></div>
   </div>
+  <div class="volume volume-rail" role="group" aria-label="مستوى الصوت">
+    <button id="volume-up" class="icon" type="button" aria-label="رفع الصوت" title="رفع الصوت"><svg class="ico" aria-hidden="true"><use href="#plus-symbol"/></svg></button>
+    <output id="volume-level" dir="ltr" aria-live="polite" aria-label="مستوى الصوت الحالي">100%</output>
+    <button id="volume-down" class="icon" type="button" aria-label="خفض الصوت" title="خفض الصوت"><svg class="ico" aria-hidden="true"><use href="#minus-symbol"/></svg></button>
+   </div>
  </section>
  <section class="library" id="surah-library" aria-labelledby="all-title">
   <div class="library-top"><div class="library-title"><h2 id="all-title">السور</h2><div class="library-actions"><span id="count">١١٤ سورة</span><label class="juz-picker"><span class="sr-only">اختر الجزء</span><select id="juz"><option value="">اختر الجزء</option></select></label></div></div>

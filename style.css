@@ -416,9 +416,65 @@ body:before{opacity:.22}
  .header-end .icon.compact{width:37px;height:38px}
 }
 
-/* Secondary playback actions fit below the timeline on phone, car, and TV. */
-.minor-play-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.restart-surah{display:inline-flex;align-items:center;justify-content:center;gap:.32em;flex:none;white-space:nowrap}
-.restart-surah .ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.tv .minor-play-actions{gap:clamp(6px,1vw,14px)}
-.tv .restart-surah{min-height:clamp(27px,3.9vh,45px)}
+/* Keep transport centered and move volume to the left edge of the player. */
+.minor-play-actions{display:flex;align-items:center;gap:6px;min-width:0}
+.controls .restart-surah .ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body:not(.tv) .player{--volume-inset:clamp(5px,1.25vw,18px);--volume-size:clamp(34px,5vw,46px);--volume-space:calc(var(--volume-size) + var(--volume-inset) + 14px)}
+body:not(.tv) .player-content{box-sizing:border-box;padding-left:var(--volume-space)}
+body.reading:not(.tv) .player-content{padding-right:var(--volume-space)}
+.volume.volume-rail{
+ position:absolute;left:var(--volume-inset,12px);top:50%;transform:translateY(-50%);
+ z-index:2;flex-direction:column;gap:2px;padding:3px;
+ border:1px solid #dec09044;border-radius:15px;
+ background:linear-gradient(165deg,#263b2b,#0d1a13);
+ box-shadow:0 8px 22px #06100a55,inset 0 1px #f5ddb517;
+}
+.volume.volume-rail .icon{width:var(--volume-size,44px);height:clamp(39px,6.1vw,46px);margin:0;border-radius:10px;background:#dcb9790e}
+.volume.volume-rail .icon:not(:disabled):hover{background:#dcb97924}
+.volume.volume-rail .icon:disabled{opacity:.44}
+.volume.volume-rail output{min-width:0;padding:5px 0;color:#dec090;font-size:10px}
+@media(max-width:400px){
+ body.reading:not(.tv) .player-content{padding-right:0}
+ .controls .icon{width:34px}
+}
+
+/* Geometric illumination stays behind the reading stage and outside the verse. */
+.reading-ornament{display:none;position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden;color:#e4be80}
+@media(min-width:565px) and (orientation:landscape){
+ .reading .reading-ornament{display:block}
+ .ornament-mark{position:absolute;width:clamp(100px,24vw,350px);height:auto;fill:none;stroke:currentColor;stroke-width:.55;opacity:.19;transform:rotate(-8deg)}
+ .ornament-left{left:-5%;bottom:-20%}
+ .ornament-right{right:-5%;top:-15%}
+ @media(prefers-reduced-motion:no-preference){
+  .ornament-mark{animation:reading-ornament-breathe 17s ease-in-out infinite alternate}
+  .ornament-right{animation-delay:-8s}
+ }
+}
+@keyframes reading-ornament-breathe{
+ from{opacity:.12;transform:rotate(-8deg) scale(.96)}
+ to{opacity:.26;transform:rotate(5deg) scale(1.04)}
+}
+
+/* A single inline brand lockup, with the credit styled as a signature. */
+.masthead .brand>div{display:flex;align-items:center;gap:clamp(6px,1vw,14px);min-width:0}
+.masthead .brand strong{white-space:nowrap}
+.masthead .brand .author-credit{
+ margin:0;padding-inline-start:clamp(6px,.85vw,13px);border-inline-start:1px solid #dec09055;
+ color:var(--gold);font-size:clamp(11px,1.5vw,17px);font-weight:700;line-height:1.25;
+}
+.tv .masthead .brand .author-credit{font-size:clamp(13px,2.45vh,27px)}
+@media(min-width:565px) and (max-width:760px){
+ body:not(.tv) .masthead{grid-template-columns:minmax(194px,1fr) auto minmax(0,1fr)}
+}
+@media(max-width:380px){
+ .masthead .brand img{width:27px;height:27px}
+ .masthead .brand .author-credit{font-size:10.5px}
+}
+@media(max-width:460px){
+ body:not(.tv) .masthead .brand{grid-column:1/-1}
+ body:not(.tv) .masthead .clock-zone{grid-column:1;grid-row:2;justify-self:start}
+ body:not(.tv) .masthead .header-end{grid-column:2;grid-row:2}
+}
+@media(max-width:380px){
+ body:not(.tv) .masthead #clock-day{display:none}
+}
