@@ -507,3 +507,13 @@ body.reading:not(.tv) .player-content{padding-right:var(--volume-space)}
  body:not(.tv) .header-end{grid-column:1/-1;grid-row:2}
  body:not(.tv) .header-end .icon,body:not(.tv) .header-end .reader-toggle,body:not(.tv) .header-end .install{height:28px;min-height:28px}
 }
+@media(min-width:565px) and (max-height:340px) and (orientation:landscape){
+ body:not(.tv) .player{padding-block:3px}
+ body:not(.tv) .player-content .track{margin-bottom:0}
+ body:not(.tv) .player-content .track h1{font-size:29px}
+ body:not(.tv) .player-content .ayah-box{padding-block:0}
+ body:not(.tv) .player-content .verse-theater{margin-bottom:2px}
+ body:not(.tv) .controls .icon,body:not(.tv) .controls .play{height:34px}
+ body:not(.tv) #seek{height:17px}
+ body:not(.tv) .play-foot{margin-top:0}
+}
