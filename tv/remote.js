@@ -86,7 +86,7 @@ document.addEventListener("keydown",e=>{
   if(!e.repeat)shortcut(action);
   return;
  }
- if((key===13||e.key==="Enter")&&el===by("refresh")){
+ if((key===13||e.key==="Enter")&&(el===by("refresh")||el?.matches("#tv-settings-panel button[data-theme]"))){
   e.preventDefault();el.click();return;
  }
  if(key===461||e.key==="Escape"||e.key==="GoBack"){

@@ -17,7 +17,7 @@ const hijriText=new Intl.DateTimeFormat("ar-JO-u-ca-islamic-umalqura",{timeZone:
 const storage=()=>{
  try{return localStorage.getItem(themeKey)}catch{return null}
 };
-let theme=themes.includes(storage())?storage():"mihrab";
+let theme=themes.includes(storage())?storage():"mihrab", previewing=false;
 let data=null,loading=null,failed=false,shownDay=null,dhikrTimer=0,dhikrIndex=0,curtainExpanded=false,peekValue="";
 const cells=labels.map((label,i)=>{
  const tile=document.createElement("div"),name=document.createElement("dt"),time=document.createElement("dd");
@@ -161,7 +161,10 @@ settingsOpen.addEventListener("click",()=>{
  settings.showModal();
  modeButtons.find(b=>b.dataset.theme===theme)?.focus({preventScroll:true});
 });
-settings.addEventListener("close",()=>settingsOpen.focus({preventScroll:true}));
-for(const button of modeButtons)button.addEventListener("click",()=>applyTheme(button.dataset.theme,true));
+settings.addEventListener("close",()=>{if(!previewing&&!panel.open)settingsOpen.focus({preventScroll:true});previewing=false});
+for(const button of modeButtons)button.addEventListener("click",()=>{
+ previewing=true;curtainExpanded=false;applyTheme(button.dataset.theme,true);
+ settings.close();opener.click();
+});
 timeToggle.addEventListener("click",()=>{curtainExpanded=!curtainExpanded;applyTheme(theme)});
 })();

@@ -9,7 +9,7 @@ const saved=get(),valid=n=>Number.isInteger(n)&&n>=1&&n<=names.length;
 const url=n=>base+String(n).padStart(3,"0")+".mp3";
 let current=valid(saved.surah)?saved.surah:1,resume=Number.isFinite(saved.seconds)?Math.max(0,saved.seconds):0;
 const motionPref=matchMedia("(prefers-reduced-motion: reduce)");
-let tickerRow=null,tickerFrame=0,tickerPan=0,tvTicker=null,tvTickerAnchor=0,tvTickerDuration=0;
+let tickerRow=null,tickerFrame=0,tickerPan=0,tvTicker=null,tvTickerAnchor=0,tvTickerDuration=0,tickerIdentity=null,tickerSyncAt=0,tickerWaiting=false;
 let versePage=0,versePages=[],verseValue="",verseIsActual=false,tvMarquee=false;
 let partPending=false,partToken=0,failed=false,installPrompt=null,lastStored=-1,ayahRows=null,ayahSurah=0,ayahStatus="idle",ayahVersion=0,printedVerse=null;
 function showAyah(){
@@ -20,10 +20,6 @@ function showAyah(){
  by("ayah-ref").textContent=label;
  const box=by("ayah-box");box.classList.toggle("spotlight",!!row);
  const t=by("ayah-text");verseValue=value;verseIsActual=!!row;tickerRow=row;versePage=0;t.classList.toggle("actual-ayah",!!row);paginateVerse();
- if(row&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
-   if(tv)t.animate?.([{opacity:.82},{opacity:1}],{duration:150,easing:"ease-out"});
-   else t.animate?.([{opacity:.65,transform:"translateY(4px)"},{opacity:1,transform:"translateY(0)"}],{duration:230,easing:"ease-out"});
- }
 }
 function tickerTick(){
  tickerFrame=0;
@@ -31,13 +27,16 @@ function tickerTick(){
  const t=audio.currentTime*1000;
  const amount=Math.max(0,Math.min(1,(t-tickerRow.start-.05*(tickerRow.end-tickerRow.start))/(.89*(tickerRow.end-tickerRow.start))));
  by("ticker-line").style.transform=`translate3d(${(amount*tickerPan).toFixed(1)}px,0,0)`;
- if(!audio.paused&&!audio.ended&&!document.hidden)tickerFrame=requestAnimationFrame(tickerTick);
+ if(!audio.paused&&!audio.ended&&!tickerWaiting&&!document.hidden)tickerFrame=requestAnimationFrame(tickerTick);
 }
 function syncTvTicker(force=false){
  if(!tvTicker)return;
+ const now=performance.now();
+ if(!force&&(tickerWaiting||now-tickerSyncAt<3000))return;
+ tickerSyncAt=now;
  const elapsed=Math.max(0,Math.min(tvTickerDuration,(audio.currentTime*1000)-tvTickerAnchor));
  const current=Number(tvTicker.currentTime);
- if(force||!Number.isFinite(current)||Math.abs(current-elapsed)>360)tvTicker.currentTime=elapsed;
+ if(force||!Number.isFinite(current)||Math.abs(current-elapsed)>850)tvTicker.currentTime=elapsed;
 }
 function startTvTicker(line){
  if(!tickerRow||!line.animate||tickerPan<1)return false;
@@ -53,17 +52,28 @@ function startTvTicker(line){
  ],{duration:span,easing:"linear",fill:"both"});
  tvTicker.playbackRate=audio.playbackRate;
  syncTvTicker(true);
- if(audio.paused||audio.ended||document.hidden||audio.readyState<3)tvTicker.pause();
+ if(audio.paused||audio.ended||document.hidden||tickerWaiting||audio.readyState<3)tvTicker.pause();
  return true;
 }
-function startTicker(){
+function startTicker(resync=false){
  if(tickerFrame)cancelAnimationFrame(tickerFrame);
  tickerFrame=0;
- if(tvTicker){tvTicker.cancel();tvTicker=null}
  const line=by("ticker-line"),track=by("ticker-window");
- if(track.hidden)return;
- tickerPan=Math.max(0,line.offsetWidth-track.clientWidth);
- if(tv&&startTvTicker(line))return;
+ const pan=track.hidden?0:Math.max(0,line.offsetWidth-track.clientWidth);
+ if(!pan||!tickerRow){
+  if(tvTicker)tvTicker.cancel();
+  tvTicker=null;tickerIdentity=null;line.style.transform="";
+  return;
+ }
+ if(tvTicker&&tickerIdentity===tickerRow&&tickerPan===pan){
+  if(resync)syncTvTicker(true);
+  if(audio.paused||audio.ended||document.hidden||tickerWaiting||audio.readyState<3)tvTicker.pause();
+  else if(tvTicker.playState!=="running"&&tvTicker.playState!=="finished")tvTicker.play();
+  return;
+ }
+ if(tvTicker){tvTicker.cancel();tvTicker=null}
+ line.style.transform="";tickerPan=pan;tickerIdentity=tickerRow;
+ if(startTvTicker(line))return;
  tickerTick();
 }
 function showVersePage(){
@@ -71,7 +81,7 @@ function showVersePage(){
  const long=(count>1||tvMarquee)&&!!tickerRow, moving=long&&!motionPref.matches;
  by("ayah-text").textContent=versePages[versePage]||verseValue;by("ayah-text").hidden=moving;
  by("ticker-window").hidden=!moving;
- if(moving)by("ticker-line").textContent=verseValue;
+ if(moving&&by("ticker-line").textContent!==verseValue)by("ticker-line").textContent=verseValue;
  by("verse-pages").hidden=count<2||moving;
  startTicker();
  by("verse-page-label").textContent=ar.format(versePage+1)+"/"+ar.format(count);
@@ -105,7 +115,7 @@ function paginateVerse(){
   const line=by("ticker-line"),track=by("ticker-window");
   line.style.fontSize="";
   if(tickerRow&&!motionPref.matches&&verseValue.trim().split(/\s+/).length>12){
-   line.textContent=verseValue;
+   if(line.textContent!==verseValue)line.textContent=verseValue;
    track.hidden=false;
    // Keep the ticker in a safe area and avoid unnecessarily large layers on TV GPUs.
    const available=track.clientWidth;
@@ -152,14 +162,20 @@ function paginateVerse(){
  versePage=Math.min(versePage,versePages.length-1);showVersePage();
 }
 if(motionPref.addEventListener)motionPref.addEventListener("change",tv?paginateVerse:showVersePage);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)startTicker();else if(tvTicker)tvTicker.pause()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)startTicker(true);else if(tvTicker)tvTicker.pause()});
 by("verse-back").onclick=()=>{if(versePage>0){versePage--;showVersePage()}};
 by("verse-forward").onclick=()=>{if(versePage+1<versePages.length){versePage++;showVersePage()}};
-addEventListener("resize",paginateVerse);
+let verseResizeTimer=0;
+function scheduleVerseFit(){clearTimeout(verseResizeTimer);verseResizeTimer=setTimeout(paginateVerse,120)}
+addEventListener("resize",scheduleVerseFit);
 document.fonts?.ready.then(paginateVerse);
 if(tv&&typeof ResizeObserver==="function"){
- let frame=0;
- new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(paginateVerse)}).observe(by("ayah-box"));
+ let size="";
+ new ResizeObserver(entries=>{
+  const box=entries[0].contentRect,next=Math.round(box.width)+"x"+Math.round(box.height);
+  if(next===size)return;
+  size=next;scheduleVerseFit();
+ }).observe(by("ayah-box"));
 }
 function prepareAyah(n){
  if(ayahSurah===n&&(ayahStatus==="loading"||ayahStatus==="ready"))return;
@@ -258,7 +274,7 @@ function setTrack(n){
  if("mediaSession" in navigator&&typeof MediaMetadata!=="undefined")navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+names[n-1],artist:"ناصر القطامي",album:"سكينة"});
 }
 async function play(n=current){
- if(!valid(n)||partPending)return;
+ if(window.SakinahUpdate?.blocked()||!valid(n)||partPending)return;
  if(n!==current)setTrack(n);
  else if(!audio.getAttribute("src")||failed){failed=false;audio.src=url(n)}
  if(audio.ended)audio.currentTime=0;
@@ -294,7 +310,7 @@ async function choosePart(){
 }
 juz.addEventListener("change",()=>void choosePart());
 function toggle(n=current){
- if(!valid(n)||partPending)return;
+ if(window.SakinahUpdate?.blocked()||!valid(n)||partPending)return;
  if(n===current&&!audio.paused){audio.pause();return}
  setReader(true);
  // Start media in the same tap, before fullscreen can consume user activation.
@@ -319,12 +335,13 @@ by("search").addEventListener("input",()=>{list.scrollTop=0;renderList();paintSe
 by("search").addEventListener("keydown",e=>{if(e.key==="Enter"){const b=list.querySelector("button");if(b){e.preventDefault();b.click();by("search").blur()}}});
 seek.addEventListener("input",()=>{if(Number.isFinite(audio.duration)){audio.currentTime=audio.duration*Number(seek.value)/1000;updateTime()}});
 audio.addEventListener("loadedmetadata",()=>{if(resume>0&&resume<audio.duration-0.5)audio.currentTime=resume;resume=0;updateTime();paint()});
-audio.addEventListener("seeked",()=>{showAyah();startTicker()});
+audio.addEventListener("seeked",()=>{showAyah();startTicker(true)});
 audio.addEventListener("timeupdate",()=>{updateTime();persist();if(tvTicker)syncTvTicker()});
-audio.addEventListener("playing",()=>{status();paint();startTicker()});
+audio.addEventListener("playing",()=>{tickerWaiting=false;status();paint();startTicker(true)});
 audio.addEventListener("pause",()=>{if(!failed)status();paint();persist(true);startTicker()});
-audio.addEventListener("waiting",()=>{if(tvTicker){tvTicker.pause();syncTvTicker(true)}if(!audio.paused)status("جار تحميل التلاوة…")});
-if(tv)audio.addEventListener("ratechange",startTicker);
+audio.addEventListener("waiting",()=>{tickerWaiting=true;startTicker(true);if(!audio.paused)status("جار تحميل التلاوة…")});
+audio.addEventListener("ratechange",()=>{if(tvTicker)tvTicker.playbackRate=audio.playbackRate;startTicker(true)});
+document.addEventListener("sakinah:update-required",()=>{persist(true);audio.pause();});
 audio.addEventListener("error",()=>{failed=true;status("التلاوة ما تحمّلت. تأكد من الاتصال وجرّب تشغيلها مرة ثانية.");paint()});
 audio.addEventListener("ended",async()=>{
  const finished=current;resume=0;

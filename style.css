@@ -517,3 +517,13 @@ body.reading:not(.tv) .player-content{padding-right:var(--volume-space)}
  body:not(.tv) #seek{height:17px}
  body:not(.tv) .play-foot{margin-top:0}
 }
+
+#ticker-line{backface-visibility:visible}
+
+#sakinah-update-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(ellipse at 50% 20%,#264941,#071613 74%);color:#fff0d2;text-align:center;font-family:Almarai,Arial,sans-serif}
+#sakinah-update-gate>div{width:min(100%,620px);padding:clamp(24px,6vh,60px);border:1px solid #dbbf8770;border-radius:25px;background:#102822;box-shadow:0 24px 75px #05110dc9}
+#sakinah-update-gate h1{margin:.4em 0;font-size:clamp(27px,5.4vh,58px)}
+#sakinah-update-gate p{margin:1em 0;font-size:clamp(15px,2.6vh,26px);line-height:1.55}
+#sakinah-update-gate p:empty{display:none}
+#sakinah-update-gate button{min-height:48px;padding:.8em 2em;border:1px solid #f5d7a0;border-radius:12px;background:#edce91;color:#102a22;font:700 clamp(16px,2.6vh,28px) Almarai,Arial,sans-serif}
+#sakinah-update-gate button:focus{outline:3px solid #fff5df;outline-offset:4px}
