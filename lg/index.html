@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>سكينة | تجربة عرض الايات على LG</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10231d;color:#f1f0eb;font-family:Tahoma,sans-serif}
+video{position:fixed;top:0;left:0;width:100%;height:100%;background:#10231d}
+main{position:fixed;inset:0;display:grid;place-items:center;background:#10231d}
+[hidden]{display:none!important}
+section{width:min(80vw,700px);text-align:center}
+h1{font-size:clamp(26px,5vw,54px);color:#ebd69e;margin:0 0 .6em}p{font-size:clamp(15px,2.6vw,25px);line-height:1.7}
+button,a{display:inline-block;font:inherit;font-size:clamp(16px,2.5vw,25px);padding:.6em 1.1em;border-radius:.6em;border:1px solid #acd4c2;margin:.25em;color:inherit;text-decoration:none;background:#1d4939}
+:focus{outline:3px solid #ebd69e;outline-offset:3px}
+small{display:block;margin-top:1.3em;color:#c7d9d0}
+</style>
+<video id="clip" preload="metadata" playsinline loop src="fatiha.mp4" aria-label="سورة الفاتحة بصوت ناصر القطامي"></video>
+<main id="menu">
+  <section>
+    <h1>سكينة | تجربة عرض الايات</h1>
+    <p>سورة الفاتحة بصوت ناصر القطامي. بتتكرر تلقائيا للتجربة.</p>
+    <button type="button" id="start" autofocus>شغل التجربة</button>
+    <a href="../">ارجع لسكينة</a>
+    <small id="note" role="status">بعد التشغيل، خليك من دون استعمال الريموت لحد ما يمر وقت ظهور الـ Screen Saver المعتاد.</small>
+  </section>
+</main>
+<script>
+(function(){
+  'use strict';
+  var clip=document.getElementById('clip'),menu=document.getElementById('menu'),start=document.getElementById('start'),note=document.getElementById('note');
+  function stop(message){
+    clip.pause();
+    menu.hidden=false;
+    if(message)note.textContent=message;
+    if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
+    start.focus();
+  }
+  start.addEventListener('click',function(){
+    menu.hidden=true;
+    var playback=clip.play();
+    if(playback&&playback.catch)playback.catch(function(error){
+      if(error.name!=='AbortError')stop('ما قدرنا نشغل الفيديو. جرب مرة تانية او ارجع لسكينة.');
+    });
+    if(!/web0s|webos|smart-tv/i.test(navigator.userAgent)&&document.documentElement.requestFullscreen){
+      document.documentElement.requestFullscreen().catch(function(){});
+    }
+  });
+  clip.addEventListener('error',function(){stop('تعذر تحميل فيديو التجربة. ارجع لسكينة او جرب تحديث الصفحة.');});
+  document.addEventListener('keydown',function(event){
+    if(menu.hidden&&(event.keyCode===461||event.key==='Escape'||event.key==='Backspace'||event.key==='Enter'||event.key==='MediaPlayPause'||event.keyCode===19)){
+      event.preventDefault();stop();
+    }
+  });
+  clip.addEventListener('click',function(){if(menu.hidden)stop();});
+})();
+</script>
+</html>
